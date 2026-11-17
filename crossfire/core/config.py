@@ -235,7 +235,7 @@ def get_api_key(configuration: CrossfireConfiguration) -> str:
     key = os.environ.get(provider.api_key_env, "")
     if not key:
         raise RuntimeError(
-            f"No API key. Set {provider.api_key_env} in your environment. "
+            f"D'ohn't forget to set the API key {provider.api_key_env} in your environment. "
             f"Crossfire can't talk to {provider.name} without it."
         )
     return key
