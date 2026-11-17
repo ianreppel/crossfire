@@ -51,7 +51,7 @@ MAX_RETRIES = 1
 
 # Where to send money when the money runs out, and a line to soften the blow.
 _CREDITS_LAST_WORDS: dict[str, tuple[str, str]] = {
-    "opencode": (
+    "opencode-zen": (
         "https://opencode.ai/auth",
         "OpenCode Zen has gone through your balance like Homer through a box of doughnuts.",
     ),

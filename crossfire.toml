@@ -8,7 +8,7 @@
 #   `provider` key below or the `--provider` CLI flag, and set the matching API
 #   key in your environment:
 #
-#     opencode      OPENCODE_API_KEY       (default; https://opencode.ai/zen)
+#     opencode-zen  OPENCODE_API_KEY       (default; https://opencode.ai/zen)
 #     opencode-go   OPENCODE_API_KEY       (same key; the Go subscription is a plan on the account)
 #     openrouter    OPENROUTER_API_KEY
 #     synthetic     SYNTHETIC_API_KEY      (https://synthetic.new; OpenAI-compatible)
@@ -45,17 +45,17 @@
 #   Run 'crossfire prices' to fetch current rates from OpenRouter and models.dev.
 # ============================================================================
 
-provider = "opencode"
+provider = "opencode-zen"
 
 # ---------------------------------------------------------------------------
 # OpenCode Zen (pay-as-you-go). Frontier models live here.
 # ---------------------------------------------------------------------------
 
-[providers.opencode]
+[providers.opencode-zen]
 api_key_env = "OPENCODE_API_KEY"
 requires_session = true
 
-[providers.opencode.model_ids]
+[providers.opencode-zen.model_ids]
 "anthropic/claude-opus-5.5"         = "claude-opus-5-5"
 "anthropic/claude-fable-5.1"        = "claude-fable-5-1"
 "anthropic/claude-haiku-5.5"        = "claude-haiku-5-5"

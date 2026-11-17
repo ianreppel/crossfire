@@ -29,7 +29,7 @@ from crossfire.core.providers import (
 )
 
 _OPENCODE = ProviderConfiguration(
-    name="opencode",
+    name="opencode-zen",
     base_url="https://opencode.ai/zen/v1",
     api_key_env="OPENCODE_API_KEY",
     requires_session=True,
@@ -48,7 +48,7 @@ _SYNTHETIC = ProviderConfiguration(
 
 class TestStripProviderPin:
     def test_strips_known_provider_pin(self) -> None:
-        assert strip_provider_pin("opencode:glm-5.3") == "glm-5.3"
+        assert strip_provider_pin("opencode-zen:glm-5.3") == "glm-5.3"
         assert strip_provider_pin("openrouter:anthropic/claude-sonnet-4") == "anthropic/claude-sonnet-4"
 
     def test_leaves_neutral_slug_untouched(self) -> None:
@@ -97,12 +97,12 @@ class TestResolveProtocol:
 
     def test_pinned_alias_keeps_its_resolved_protocol(self) -> None:
         provider = ProviderConfiguration(
-            name="opencode",
+            name="opencode-zen",
             base_url="https://opencode.ai/zen/v1",
             api_key_env="OPENCODE_API_KEY",
             model_ids=(("openai/gpt-6-sol", "gpt-6-sol"),),
         )
-        wire_model_id = provider.resolve_wire_model_id("opencode:openai/gpt-6-sol")
+        wire_model_id = provider.resolve_wire_model_id("opencode-zen:openai/gpt-6-sol")
         assert wire_model_id == "gpt-6-sol"
         assert resolve_protocol(provider, wire_model_id) == "responses"
 
@@ -496,7 +496,7 @@ class TestCallWithRetry:
                     role=Role.GENERATOR,
                     model="glm-5.3",
                     round_num=1,
-                    provider_name="opencode",
+                    provider_name="opencode-zen",
                 )
             )
 
@@ -514,7 +514,7 @@ class TestCallWithRetry:
                     role=Role.ENRICHER,
                     model="gpt-6-luna",
                     round_num=0,
-                    provider_name="opencode",
+                    provider_name="opencode-zen",
                     max_retries=0,
                 )
             )
@@ -536,7 +536,7 @@ class TestCallWithRetry:
                     role=Role.SYNTHESIZER,
                     model="claude-fable-5-1",
                     round_num=1,
-                    provider_name="opencode",
+                    provider_name="opencode-zen",
                 )
             )
         assert calls["count"] == 1
@@ -548,14 +548,14 @@ class TestCallWithRetry:
         async def factory() -> dict[str, object]:
             raise httpx.HTTPStatusError("401 Unauthorized", request=request, response=response)
 
-        with pytest.raises(AuthenticationError, match="opencode rejected the API key"):
+        with pytest.raises(AuthenticationError, match="opencode-zen rejected the API key"):
             asyncio.run(
                 call_with_retry(
                     factory,
                     role=Role.GENERATOR,
                     model="glm-5.3",
                     round_num=1,
-                    provider_name="opencode",
+                    provider_name="opencode-zen",
                 )
             )
 
@@ -581,7 +581,7 @@ class TestCallWithRetry:
                 role=Role.GENERATOR,
                 model="glm-5.3",
                 round_num=1,
-                provider_name="opencode",
+                provider_name="opencode-zen",
             )
         )
         assert result == {"ok": True}

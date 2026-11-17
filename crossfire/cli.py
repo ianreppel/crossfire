@@ -32,7 +32,7 @@ from crossfire.ui.tui import TUI
 
 @click.group()
 def cli() -> None:
-    """Crossfire: adversarial LLM refinement."""
+    """Crossfire — adversarial LLM refinement."""
 
 
 @cli.command()
@@ -97,7 +97,7 @@ def cli() -> None:
 @click.option(
     "--provider",
     default=None,
-    help="Inference gateway: opencode (default), opencode-go, openrouter, or synthetic. Overrides crossfire.toml.",
+    help="Inference gateway: opencode-zen (default), opencode-go, openrouter, or synthetic. Overrides crossfire.toml.",
 )
 def run(
     mode: str,

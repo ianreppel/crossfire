@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-11-01T18:05:49Z",
+  "fetched_at": "2026-11-17T00:37:47Z",
   "models": {
     "opencode-go::beam-free": {
       "prompt": 0.0,
@@ -12,6 +12,10 @@
     "opencode-go::claude-haiku-5-5": {
       "prompt": 1.0000000000000001e-07,
       "completion": 5e-07
+    },
+    "opencode-go::crouton-alpha-free": {
+      "prompt": 0.0,
+      "completion": 0.0
     },
     "opencode-go::deepseek-v4-pro": {
       "prompt": 6.6e-07,
@@ -57,6 +61,14 @@
       "prompt": 1.4e-07,
       "completion": 5.8e-07
     },
+    "opencode-go::hy4": {
+      "prompt": 8.34e-07,
+      "completion": 2.501e-06
+    },
+    "opencode-go::hy4-flash-free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
     "opencode-go::hy4-preview": {
       "prompt": 8.34e-07,
       "completion": 2.501e-06
@@ -80,6 +92,10 @@
     "opencode-go::longcat-2.0": {
       "prompt": 3e-07,
       "completion": 1.2e-06
+    },
+    "opencode-go::longcat-2.5-free": {
+      "prompt": 0.0,
+      "completion": 0.0
     },
     "opencode-go::longcat-2.5-preview-free": {
       "prompt": 0.0,
@@ -137,6 +153,10 @@
       "prompt": 2e-06,
       "completion": 6e-06
     },
+    "opencode-go::qwen4-max": {
+      "prompt": 1.5e-06,
+      "completion": 4.5e-06
+    },
     "opencode-go::space-bunny": {
       "prompt": 1.5e-07,
       "completion": 6e-07
@@ -172,6 +192,10 @@
     "opencode::claude-fable-5-1": {
       "prompt": 1e-05,
       "completion": 5e-05
+    },
+    "opencode::claude-fable-5-2": {
+      "prompt": 8e-06,
+      "completion": 4e-05
     },
     "opencode::claude-haiku-4-5": {
       "prompt": 1e-06,
@@ -228,6 +252,10 @@
     "opencode::claude-sonnet-5-5": {
       "prompt": 2e-06,
       "completion": 1e-05
+    },
+    "opencode::crouton-alpha-free": {
+      "prompt": 0.0,
+      "completion": 0.0
     },
     "opencode::deepseek-v4-flash": {
       "prompt": 1.4e-07,
@@ -286,20 +314,28 @@
       "completion": 2.5e-06
     },
     "opencode::gemini-3.6-flash": {
-      "prompt": 1.5e-06,
-      "completion": 7.5e-06
+      "prompt": 7.5e-07,
+      "completion": 3.75e-06
     },
     "opencode::gemini-3.7-flash": {
-      "prompt": 1.5e-06,
-      "completion": 7.5e-06
+      "prompt": 7.5e-07,
+      "completion": 3.75e-06
     },
     "opencode::gemini-3.8-flash": {
-      "prompt": 1.5e-06,
-      "completion": 7.5e-06
+      "prompt": 7.5e-07,
+      "completion": 3.75e-06
     },
     "opencode::gemini-4-argon": {
       "prompt": 2e-06,
       "completion": 1e-05
+    },
+    "opencode::gemini-4-carbon": {
+      "prompt": 2e-06,
+      "completion": 1e-05
+    },
+    "opencode::gemini-4-hydrogen": {
+      "prompt": 1.5e-06,
+      "completion": 7.5e-06
     },
     "opencode::glm-4.6": {
       "prompt": 6e-07,
@@ -465,6 +501,18 @@
       "prompt": 0.0,
       "completion": 0.0
     },
+    "opencode::hy4-flash-free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
+    "opencode::iceman-free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
+    "opencode::inkling-2-small-free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
     "opencode::kimi-k2": {
       "prompt": 4.0000000000000003e-07,
       "completion": 2.5e-06
@@ -522,6 +570,10 @@
       "completion": 0.0
     },
     "opencode::longcat-2.0-free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
+    "opencode::longcat-2.5-free": {
       "prompt": 0.0,
       "completion": 0.0
     },
@@ -585,6 +637,10 @@
       "prompt": 6.800000000000001e-07,
       "completion": 2.09e-06
     },
+    "opencode::muse-ember-1.0": {
+      "prompt": 1.0000000000000001e-07,
+      "completion": 5e-07
+    },
     "opencode::muse-spark-1.2": {
       "prompt": 1.25e-06,
       "completion": 4.25e-06
@@ -622,6 +678,10 @@
       "completion": 0.0
     },
     "opencode::north-mini-code-free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
+    "opencode::pulse-alpha-free": {
       "prompt": 0.0,
       "completion": 0.0
     },
@@ -728,6 +788,14 @@
     "openrouter::anthropic/claude-fable-5.1:batch": {
       "prompt": 5e-06,
       "completion": 2.5e-05
+    },
+    "openrouter::anthropic/claude-fable-5.2": {
+      "prompt": 8e-06,
+      "completion": 4e-05
+    },
+    "openrouter::anthropic/claude-fable-5.2:batch": {
+      "prompt": 4e-06,
+      "completion": 2e-05
     },
     "openrouter::anthropic/claude-fable-5:batch": {
       "prompt": 5e-06,
@@ -837,21 +905,17 @@
       "prompt": 1e-06,
       "completion": 5e-06
     },
-    "openrouter::bytedance-seed/seed-1.6": {
-      "prompt": 2.5e-07,
-      "completion": 2e-06
+    "openrouter::baidu/ernie-5.5-flash-preview:free": {
+      "prompt": 0.0,
+      "completion": 0.0
     },
-    "openrouter::bytedance-seed/seed-1.6-flash": {
-      "prompt": 7.5e-08,
-      "completion": 3e-07
+    "openrouter::baidu/ernie-light-dt-1.0-intl": {
+      "prompt": 1.13e-06,
+      "completion": 3.94e-06
     },
     "openrouter::bytedance-seed/seed-2-1-turbo": {
       "prompt": 5e-07,
       "completion": 2.5e-06
-    },
-    "openrouter::bytedance-seed/seed-2.0-code": {
-      "prompt": 5e-07,
-      "completion": 3e-06
     },
     "openrouter::bytedance-seed/seed-2.0-lite": {
       "prompt": 2.5e-07,
@@ -922,36 +986,44 @@
       "completion": 4.1e-07
     },
     "openrouter::deepseek/deepseek-v4-flash": {
-      "prompt": 9.1e-08,
-      "completion": 1.82e-07
+      "prompt": 9e-08,
+      "completion": 1.8e-07
     },
     "openrouter::deepseek/deepseek-v4-flash-0731": {
-      "prompt": 1.19e-07,
-      "completion": 2.38e-07
+      "prompt": 6e-08,
+      "completion": 1.8e-07
+    },
+    "openrouter::deepseek/deepseek-v4-flash-0731:batch": {
+      "prompt": 4.8e-08,
+      "completion": 1.44e-07
     },
     "openrouter::deepseek/deepseek-v4-flash-vision-exp": {
-      "prompt": 2.156e-07,
-      "completion": 6.468e-07
+      "prompt": 4.4e-07,
+      "completion": 1.32e-06
     },
     "openrouter::deepseek/deepseek-v4-pro": {
-      "prompt": 1.6e-06,
-      "completion": 3.2e-06
+      "prompt": 9e-07,
+      "completion": 1.5e-06
     },
     "openrouter::deepseek/deepseek-v4-pro-0813": {
-      "prompt": 1.15e-07,
-      "completion": 4e-06
+      "prompt": 1.11e-07,
+      "completion": 4.44e-06
     },
     "openrouter::deepseek/deepseek-v4.1-flash": {
-      "prompt": 4.5e-08,
-      "completion": 5e-07
+      "prompt": 1.4e-07,
+      "completion": 4.2e-07
     },
     "openrouter::deepseek/deepseek-v4.1-flash-1017": {
-      "prompt": 1.5e-07,
-      "completion": 6e-07
+      "prompt": 3.6e-08,
+      "completion": 5e-07
+    },
+    "openrouter::deepseek/deepseek-v4.1-flash-1017:batch": {
+      "prompt": 3.8e-08,
+      "completion": 3.35e-07
     },
     "openrouter::deepseek/deepseek-v4.1-flash:batch": {
-      "prompt": 5e-08,
-      "completion": 1.5e-07
+      "prompt": 1.12e-07,
+      "completion": 3.36e-07
     },
     "openrouter::dots-studio/dots-3-note-preview:free": {
       "prompt": 0.0,
@@ -1085,9 +1157,33 @@
       "prompt": 1e-06,
       "completion": 5e-06
     },
+    "openrouter::google/gemini-4-carbon": {
+      "prompt": 2e-06,
+      "completion": 1e-05
+    },
+    "openrouter::google/gemini-4-carbon:batch": {
+      "prompt": 1e-06,
+      "completion": 5e-06
+    },
+    "openrouter::google/gemini-4-hydrogen": {
+      "prompt": 1.5e-06,
+      "completion": 7.5e-06
+    },
+    "openrouter::google/gemini-4-hydrogen:batch": {
+      "prompt": 7.5e-07,
+      "completion": 3.75e-06
+    },
     "openrouter::google/gemini-nano-banana-2.1": {
       "prompt": 1.5e-06,
       "completion": 7.5e-06
+    },
+    "openrouter::google/gemini-omni-1.1-flash": {
+      "prompt": 1.5e-06,
+      "completion": 9e-06
+    },
+    "openrouter::google/gemini-omni-1.2-flash": {
+      "prompt": 1.5e-06,
+      "completion": 9e-06
     },
     "openrouter::google/gemma-2-27b-it": {
       "prompt": 6.5e-07,
@@ -1106,8 +1202,8 @@
       "completion": 1e-07
     },
     "openrouter::google/gemma-4-26b-a4b-it": {
-      "prompt": 6.75e-08,
-      "completion": 2.25e-07
+      "prompt": 7.65e-08,
+      "completion": 2.55e-07
     },
     "openrouter::google/gemma-4-26b-a4b-it:free": {
       "prompt": 0.0,
@@ -1137,18 +1233,6 @@
       "prompt": 6e-08,
       "completion": 1.5e-07
     },
-    "openrouter::inception/mercury-2": {
-      "prompt": 2.5e-07,
-      "completion": 7.5e-07
-    },
-    "openrouter::inception/mercury-2.5": {
-      "prompt": 4e-08,
-      "completion": 1.5e-07
-    },
-    "openrouter::inception/mercury-3": {
-      "prompt": 1e-07,
-      "completion": 3.5e-07
-    },
     "openrouter::inclusionai/ling-3.0-flash": {
       "prompt": 2.1e-08,
       "completion": 6.3e-08
@@ -1157,9 +1241,17 @@
       "prompt": 6e-08,
       "completion": 1.8e-07
     },
+    "openrouter::inclusionai/ling-3.0-tiny": {
+      "prompt": 1.5e-08,
+      "completion": 4.5e-08
+    },
     "openrouter::inclusionai/ling-3.1-flash": {
-      "prompt": 7.5e-08,
-      "completion": 2.25e-07
+      "prompt": 4.5e-08,
+      "completion": 1.35e-07
+    },
+    "openrouter::inclusionai/ling-3.2-flash:free": {
+      "prompt": 0.0,
+      "completion": 0.0
     },
     "openrouter::inference-net/schematron-v2-small": {
       "prompt": 5e-08,
@@ -1169,49 +1261,53 @@
       "prompt": 3e-08,
       "completion": 1.5e-07
     },
-    "openrouter::liquid/lfm-2.5-2.6b": {
-      "prompt": 3.5e-07,
-      "completion": 5e-07
-    },
-    "openrouter::liquid/lfm-2.5-2.6b:free": {
-      "prompt": 0.0,
-      "completion": 0.0
+    "openrouter::kt/midm-k-3.0-pro": {
+      "prompt": 2e-07,
+      "completion": 8e-07
     },
     "openrouter::liquid/lfm-2.5-24b-a2b": {
       "prompt": 5e-08,
       "completion": 7e-07
     },
+    "openrouter::liquid/lfm-3-1.7b": {
+      "prompt": 8e-08,
+      "completion": 2e-07
+    },
+    "openrouter::liquid/lfm-3-1.7b:free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
     "openrouter::mancer/weaver": {
-      "prompt": 4e-07,
-      "completion": 7.5e-07
+      "prompt": 3e-07,
+      "completion": 5e-07
     },
     "openrouter::meituan/longcat-2.0": {
       "prompt": 3e-07,
       "completion": 1.2e-06
     },
     "openrouter::meta-llama/llama-3.1-70b-instruct": {
-      "prompt": 4e-07,
-      "completion": 4e-07
+      "prompt": 7.2e-07,
+      "completion": 7.2e-07
     },
     "openrouter::meta-llama/llama-3.1-8b-instruct": {
-      "prompt": 5e-08,
-      "completion": 8e-08
+      "prompt": 2e-08,
+      "completion": 4e-08
     },
     "openrouter::meta-llama/llama-3.2-1b-instruct": {
       "prompt": 2.7e-08,
       "completion": 2.01e-07
     },
     "openrouter::meta-llama/llama-3.2-3b-instruct": {
-      "prompt": 5e-08,
-      "completion": 3.3e-07
+      "prompt": 5.09e-08,
+      "completion": 3.35e-07
     },
     "openrouter::meta-llama/llama-3.3-70b-instruct": {
-      "prompt": 1e-07,
-      "completion": 3.2e-07
+      "prompt": 7.1e-07,
+      "completion": 7.1e-07
     },
     "openrouter::meta-llama/llama-4-maverick": {
-      "prompt": 1.875e-07,
-      "completion": 6.525e-07
+      "prompt": 3.5e-07,
+      "completion": 1e-06
     },
     "openrouter::meta-llama/llama-4-scout": {
       "prompt": 1e-07,
@@ -1221,9 +1317,17 @@
       "prompt": 1.8e-07,
       "completion": 1.8e-07
     },
+    "openrouter::meta/muse-ember": {
+      "prompt": 1e-07,
+      "completion": 5e-07
+    },
     "openrouter::meta/muse-glimmer-30b": {
-      "prompt": 3e-07,
-      "completion": 1.2e-06
+      "prompt": 3.5e-07,
+      "completion": 1.5e-06
+    },
+    "openrouter::meta/muse-glimmer-30b:batch": {
+      "prompt": 2.4e-07,
+      "completion": 9.6e-07
     },
     "openrouter::meta/muse-spark-1.1": {
       "prompt": 1.25e-06,
@@ -1257,33 +1361,13 @@
       "prompt": 7e-08,
       "completion": 1.4e-07
     },
-    "openrouter::minimax/minimax-01": {
-      "prompt": 2e-07,
-      "completion": 1.1e-06
-    },
-    "openrouter::minimax/minimax-m1": {
-      "prompt": 5.5e-07,
-      "completion": 2.2e-06
-    },
-    "openrouter::minimax/minimax-m2": {
-      "prompt": 2.55e-07,
-      "completion": 1.02e-06
-    },
-    "openrouter::minimax/minimax-m2-her": {
-      "prompt": 3e-07,
-      "completion": 1.2e-06
-    },
-    "openrouter::minimax/minimax-m2.1": {
-      "prompt": 3e-07,
-      "completion": 1.2e-06
-    },
     "openrouter::minimax/minimax-m2.5": {
-      "prompt": 2.7e-07,
-      "completion": 9.5e-07
+      "prompt": 2.95e-07,
+      "completion": 1.2e-06
     },
     "openrouter::minimax/minimax-m2.7": {
-      "prompt": 3e-07,
-      "completion": 1.2e-06
+      "prompt": 2.1e-07,
+      "completion": 8.4e-07
     },
     "openrouter::minimax/minimax-m3": {
       "prompt": 3e-07,
@@ -1292,6 +1376,10 @@
     "openrouter::minimax/minimax-m3.1-flash": {
       "prompt": 7.5e-08,
       "completion": 3e-07
+    },
+    "openrouter::minimax/minimax-m3:batch": {
+      "prompt": 2.24e-07,
+      "completion": 8.8e-07
     },
     "openrouter::mistralai/codestral-2508": {
       "prompt": 3e-07,
@@ -1366,8 +1454,8 @@
       "completion": 5.55e-07
     },
     "openrouter::mistralai/mistral-small-3.2-24b-instruct": {
-      "prompt": 7.5e-08,
-      "completion": 2e-07
+      "prompt": 1e-07,
+      "completion": 3e-07
     },
     "openrouter::mistralai/mixtral-8x22b-instruct": {
       "prompt": 2e-06,
@@ -1411,11 +1499,15 @@
     },
     "openrouter::moonshotai/kimi-k3": {
       "prompt": 1.92e-07,
-      "completion": 1.5e-05
+      "completion": 1.6e-05
     },
     "openrouter::moonshotai/kimi-k3.1-pro": {
-      "prompt": 2e-06,
-      "completion": 1e-05
+      "prompt": 2.403e-07,
+      "completion": 8.4023e-06
+    },
+    "openrouter::moonshotai/kimi-k3.1-pro:batch": {
+      "prompt": 3.72e-07,
+      "completion": 5.583e-06
     },
     "openrouter::moonshotai/kimi-k3:batch": {
       "prompt": 2.28e-06,
@@ -1425,9 +1517,21 @@
       "prompt": 8e-07,
       "completion": 1.2e-06
     },
+    "openrouter::morph/morph-v3-fast:batch": {
+      "prompt": 4e-07,
+      "completion": 6e-07
+    },
     "openrouter::morph/morph-v3-large": {
       "prompt": 9e-07,
       "completion": 1.9e-06
+    },
+    "openrouter::morph/morph-v3-large:batch": {
+      "prompt": 4.5e-07,
+      "completion": 9.5e-07
+    },
+    "openrouter::motif-technologies/motif-3": {
+      "prompt": 3e-07,
+      "completion": 1.2e-06
     },
     "openrouter::nex-agi/nex-n2.5-mini": {
       "prompt": 2.5e-08,
@@ -1437,13 +1541,9 @@
       "prompt": 7.5e-08,
       "completion": 2.5e-07
     },
-    "openrouter::nousresearch/hermes-3-llama-3.1-405b": {
-      "prompt": 1e-06,
-      "completion": 1e-06
-    },
-    "openrouter::nousresearch/hermes-3-llama-3.1-70b": {
-      "prompt": 7e-07,
-      "completion": 7e-07
+    "openrouter::nex-agi/nex-n2.6": {
+      "prompt": 1.2e-07,
+      "completion": 4e-07
     },
     "openrouter::nousresearch/hermes-4-405b": {
       "prompt": 1e-06,
@@ -1458,8 +1558,8 @@
       "completion": 0.0
     },
     "openrouter::nvidia/nemotron-3-super-120b-a12b": {
-      "prompt": 3e-07,
-      "completion": 2.4e-06
+      "prompt": 7.5e-08,
+      "completion": 4e-07
     },
     "openrouter::nvidia/nemotron-3-ultra-550b-a55b": {
       "prompt": 6e-07,
@@ -1472,10 +1572,6 @@
     "openrouter::nvidia/nemotron-3.5-content-safety": {
       "prompt": 2e-07,
       "completion": 2e-07
-    },
-    "openrouter::nvidia/nemotron-3.5-content-safety:free": {
-      "prompt": 0.0,
-      "completion": 0.0
     },
     "openrouter::nvidia/nemotron-3.5-lightning": {
       "prompt": 7e-08,
@@ -1850,8 +1946,8 @@
       "completion": 3e-05
     },
     "openrouter::openai/gpt-oss-120b": {
-      "prompt": 1.3e-08,
-      "completion": 4.8e-08
+      "prompt": 1.5e-07,
+      "completion": 6e-07
     },
     "openrouter::openai/gpt-oss-120b:batch": {
       "prompt": 2.96e-08,
@@ -1897,6 +1993,10 @@
       "prompt": -1.0,
       "completion": -1.0
     },
+    "openrouter::openrouter/auto-code": {
+      "prompt": -1.0,
+      "completion": -1.0
+    },
     "openrouter::openrouter/bodybuilder": {
       "prompt": -1.0,
       "completion": -1.0
@@ -1914,8 +2014,12 @@
       "completion": -1.0
     },
     "openrouter::particle-ai/particle-1": {
-      "prompt": 5e-08,
+      "prompt": 6e-08,
       "completion": 5e-07
+    },
+    "openrouter::particle-ai/particle-1:free": {
+      "prompt": 0.0,
+      "completion": 0.0
     },
     "openrouter::perceptron/perceptron-mk1": {
       "prompt": 1.5e-07,
@@ -1957,10 +2061,6 @@
       "prompt": 3.6e-07,
       "completion": 4e-07
     },
-    "openrouter::qwen/qwen-2.5-7b-instruct": {
-      "prompt": 1e-07,
-      "completion": 2e-07
-    },
     "openrouter::qwen/qwen-2.5-coder-32b-instruct": {
       "prompt": 6.6e-07,
       "completion": 1e-06
@@ -1978,8 +2078,8 @@
       "completion": 2.4e-07
     },
     "openrouter::qwen/qwen3-235b-a22b-2507": {
-      "prompt": 9e-08,
-      "completion": 5.5e-07
+      "prompt": 1.4e-07,
+      "completion": 8e-07
     },
     "openrouter::qwen/qwen3-235b-a22b-thinking-2507": {
       "prompt": 4.5e-07,
@@ -2002,8 +2102,8 @@
       "completion": 1e-06
     },
     "openrouter::qwen/qwen3-coder-30b-a3b-instruct": {
-      "prompt": 7e-08,
-      "completion": 2.8e-07
+      "prompt": 1.5e-07,
+      "completion": 6e-07
     },
     "openrouter::qwen/qwen3-coder-flash": {
       "prompt": 1.95e-07,
@@ -2025,10 +2125,6 @@
       "prompt": 1.5e-07,
       "completion": 6e-07
     },
-    "openrouter::qwen/qwen3-vl-30b-a3b-thinking": {
-      "prompt": 2.9e-07,
-      "completion": 1e-06
-    },
     "openrouter::qwen/qwen3-vl-8b-instruct": {
       "prompt": 2.5e-07,
       "completion": 7.5e-07
@@ -2046,12 +2142,12 @@
       "completion": 1e-06
     },
     "openrouter::qwen/qwen3.5-397b-a17b": {
-      "prompt": 5e-07,
+      "prompt": 6e-07,
       "completion": 3.6e-06
     },
     "openrouter::qwen/qwen3.5-9b": {
-      "prompt": 1.7e-07,
-      "completion": 2.5e-07
+      "prompt": 1.68e-07,
+      "completion": 2.47e-07
     },
     "openrouter::qwen/qwen3.5-flash-02-23": {
       "prompt": 6.5e-08,
@@ -2066,8 +2162,8 @@
       "completion": 1.8e-06
     },
     "openrouter::qwen/qwen3.6-27b": {
-      "prompt": 4.5e-07,
-      "completion": 2.7e-06
+      "prompt": 3.2e-07,
+      "completion": 3.2e-06
     },
     "openrouter::qwen/qwen3.6-35b-a3b": {
       "prompt": 1e-07,
@@ -2105,6 +2201,10 @@
       "prompt": 1.5e-07,
       "completion": 1.875e-06
     },
+    "openrouter::qwen/qwen3.8-27b:batch": {
+      "prompt": 1.6e-07,
+      "completion": 2e-06
+    },
     "openrouter::qwen/qwen3.8-flash": {
       "prompt": 1.5e-07,
       "completion": 4.7e-07
@@ -2112,6 +2212,10 @@
     "openrouter::qwen/qwen3.8-max-0902": {
       "prompt": 2e-06,
       "completion": 6e-06
+    },
+    "openrouter::qwen/qwen3.8-max-0902:batch": {
+      "prompt": 1.15e-06,
+      "completion": 3.45e-06
     },
     "openrouter::qwen/qwen3.8-max-prime": {
       "prompt": 4e-06,
@@ -2121,12 +2225,16 @@
       "prompt": 1.5e-07,
       "completion": 4.7e-07
     },
+    "openrouter::qwen/qwen4-max": {
+      "prompt": 1.425e-06,
+      "completion": 4.275e-06
+    },
     "openrouter::recursive/flint-v1.0:free": {
       "prompt": 0.0,
       "completion": 0.0
     },
     "openrouter::reflection/beam-1.0-501b-a23b": {
-      "prompt": 2.5e-07,
+      "prompt": 3e-07,
       "completion": 1e-06
     },
     "openrouter::rekaai/reka-edge": {
@@ -2144,6 +2252,10 @@
     "openrouter::relace/relace-search": {
       "prompt": 1e-06,
       "completion": 3e-06
+    },
+    "openrouter::ricursiveai/ripple-65b-preview": {
+      "prompt": 1e-07,
+      "completion": 3e-07
     },
     "openrouter::sakana/fugu-max": {
       "prompt": 2e-06,
@@ -2177,10 +2289,6 @@
       "prompt": 4e-08,
       "completion": 0.0
     },
-    "openrouter::stepfun/step-3.5-flash": {
-      "prompt": 1e-07,
-      "completion": 3e-07
-    },
     "openrouter::stepfun/step-3.7-flash": {
       "prompt": 2e-07,
       "completion": 1.15e-06
@@ -2188,10 +2296,6 @@
     "openrouter::stepfun/step-5-preview": {
       "prompt": 1e-06,
       "completion": 2.7e-06
-    },
-    "openrouter::tencent/hunyuan-a13b-instruct": {
-      "prompt": 1.4e-07,
-      "completion": 5.7e-07
     },
     "openrouter::tencent/hy-mt2-1.8b": {
       "prompt": 4.4e-08,
@@ -2206,16 +2310,24 @@
       "completion": 2.95e-07
     },
     "openrouter::tencent/hy3": {
-      "prompt": 8.25e-08,
-      "completion": 3.3e-07
+      "prompt": 1.32e-07,
+      "completion": 5.28e-07
     },
     "openrouter::tencent/hy3-preview": {
       "prompt": 1.8e-07,
       "completion": 6e-07
     },
+    "openrouter::tencent/hy4": {
+      "prompt": 4.17e-07,
+      "completion": 1.2505e-06
+    },
+    "openrouter::tencent/hy4-flash": {
+      "prompt": 4.375e-08,
+      "completion": 1.75625e-07
+    },
     "openrouter::tencent/hy4-preview": {
-      "prompt": 7.506e-07,
-      "completion": 2.2509e-06
+      "prompt": 8.34e-07,
+      "completion": 2.501e-06
     },
     "openrouter::thedrummer/cydonia-24b-v4.1": {
       "prompt": 3e-07,
@@ -2233,17 +2345,21 @@
       "prompt": 1e-06,
       "completion": 4.05e-06
     },
+    "openrouter::thinkingmachines/inkling-2-small": {
+      "prompt": 3e-07,
+      "completion": 1e-06
+    },
+    "openrouter::thinkingmachines/inkling-2-small:free": {
+      "prompt": 0.0,
+      "completion": 0.0
+    },
     "openrouter::thinkingmachines/inkling-small": {
       "prompt": 4.5e-07,
       "completion": 1.2e-06
     },
-    "openrouter::thinkingmachines/inkling-small:free": {
-      "prompt": 0.0,
-      "completion": 0.0
-    },
-    "openrouter::thinkingmachines/inkling:free": {
-      "prompt": 0.0,
-      "completion": 0.0
+    "openrouter::thinkingmachines/inkling-small:batch": {
+      "prompt": 3.6e-07,
+      "completion": 9.6e-07
     },
     "openrouter::typesafe/jev-router": {
       "prompt": -1.0,
@@ -2253,13 +2369,17 @@
       "prompt": 8e-07,
       "completion": 3.2e-06
     },
+    "openrouter::unbiased/pareto-26.10-preview": {
+      "prompt": 8e-07,
+      "completion": 3.2e-06
+    },
     "openrouter::unbiased/pareto-26.9": {
       "prompt": 2.5e-06,
       "completion": 7.5e-06
     },
     "openrouter::undi95/remm-slerp-l2-13b": {
-      "prompt": 3.5e-07,
-      "completion": 6.5e-07
+      "prompt": 3e-07,
+      "completion": 5e-07
     },
     "openrouter::upstage/solar-mini4": {
       "prompt": 5e-08,
@@ -2297,9 +2417,17 @@
       "prompt": 2e-06,
       "completion": 6e-06
     },
+    "openrouter::x-ai/grok-4.6:batch": {
+      "prompt": 1.6e-06,
+      "completion": 4.8e-06
+    },
     "openrouter::x-ai/grok-4.7": {
       "prompt": 2e-06,
       "completion": 6e-06
+    },
+    "openrouter::x-ai/grok-4.7:batch": {
+      "prompt": 1.6e-06,
+      "completion": 4.8e-06
     },
     "openrouter::x-ai/grok-build-0.1": {
       "prompt": 1e-06,
@@ -2310,8 +2438,8 @@
       "completion": 2e-06
     },
     "openrouter::xiaomi/mimo-v2.5-pro": {
-      "prompt": 4.8e-07,
-      "completion": 1.8e-06
+      "prompt": 4.35e-07,
+      "completion": 8.7e-07
     },
     "openrouter::xiaomi/mimo-v2.6-flash": {
       "prompt": 1.4e-07,
@@ -2324,10 +2452,6 @@
     "openrouter::xiaomi/mimo-v2.6-pro-ultraspeed": {
       "prompt": 4.35e-06,
       "completion": 8.7e-06
-    },
-    "openrouter::xingchen-agi/xing4.0-29b-a4b:free": {
-      "prompt": 0.0,
-      "completion": 0.0
     },
     "openrouter::z-ai/glm-4.5": {
       "prompt": 6e-07,
@@ -2350,8 +2474,8 @@
       "completion": 9e-07
     },
     "openrouter::z-ai/glm-4.7": {
-      "prompt": 6e-07,
-      "completion": 2.2e-06
+      "prompt": 4e-07,
+      "completion": 1.75e-06
     },
     "openrouter::z-ai/glm-4.7-flash": {
       "prompt": 6.05e-08,
@@ -2370,28 +2494,36 @@
       "completion": 4.4e-06
     },
     "openrouter::z-ai/glm-5.2": {
-      "prompt": 6e-09,
+      "prompt": 7e-09,
       "completion": 6.8e-06
     },
+    "openrouter::z-ai/glm-5.2:batch": {
+      "prompt": 3.22e-07,
+      "completion": 9.89e-07
+    },
     "openrouter::z-ai/glm-5.3": {
-      "prompt": 8e-08,
-      "completion": 3.6e-06
+      "prompt": 6.99e-08,
+      "completion": 1.4e-06
     },
     "openrouter::z-ai/glm-5.3-flash": {
-      "prompt": 2.85e-08,
-      "completion": 9.23e-08
+      "prompt": 3.99e-08,
+      "completion": 7.84e-08
     },
     "openrouter::z-ai/glm-5.3-flash:batch": {
-      "prompt": 5e-08,
-      "completion": 1.8e-07
+      "prompt": 2.4e-08,
+      "completion": 6.9e-08
     },
     "openrouter::z-ai/glm-5.3-flashx": {
       "prompt": 3.7e-07,
       "completion": 1.25e-06
     },
+    "openrouter::z-ai/glm-5.3-flashx-legal": {
+      "prompt": 3.7e-07,
+      "completion": 1.25e-06
+    },
     "openrouter::z-ai/glm-5.3-prime": {
-      "prompt": 2.8e-06,
-      "completion": 8.8e-06
+      "prompt": 1.68e-06,
+      "completion": 5.28e-06
     },
     "openrouter::z-ai/glm-5.3:batch": {
       "prompt": 4.5e-07,
@@ -2402,8 +2534,8 @@
       "completion": 4e-06
     },
     "openrouter::~anthropic/claude-fable-latest": {
-      "prompt": 1e-05,
-      "completion": 5e-05
+      "prompt": 8e-06,
+      "completion": 4e-05
     },
     "openrouter::~anthropic/claude-haiku-latest": {
       "prompt": 1e-07,
@@ -2418,28 +2550,28 @@
       "completion": 1e-05
     },
     "openrouter::~deepseek/deepseek-flash-latest": {
-      "prompt": 3.5e-08,
+      "prompt": 3.6e-08,
       "completion": 5e-07
     },
     "openrouter::~deepseek/deepseek-pro-latest": {
-      "prompt": 1.035e-07,
+      "prompt": 9.99e-08,
       "completion": 8e-06
     },
     "openrouter::~deepseek/deepseek-v4-flash-latest": {
-      "prompt": 5.9e-08,
+      "prompt": 4.34e-08,
       "completion": 3e-07
     },
     "openrouter::~google/gemini-flash-latest": {
-      "prompt": 7.5e-07,
-      "completion": 3.75e-06
+      "prompt": 1.5e-06,
+      "completion": 7.5e-06
     },
     "openrouter::~google/gemini-pro-latest": {
       "prompt": 2e-06,
       "completion": 1e-05
     },
     "openrouter::~moonshotai/kimi-latest": {
-      "prompt": 1.495e-07,
-      "completion": 7.15e-06
+      "prompt": 1.824e-07,
+      "completion": 1.10055e-05
     },
     "openrouter::~openai/gpt-astra-latest": {
       "prompt": 1e-05,
@@ -2470,40 +2602,28 @@
       "completion": 6e-06
     },
     "openrouter::~z-ai/glm-flash-latest": {
-      "prompt": 2.85e-08,
-      "completion": 9.23e-08
+      "prompt": 3.99e-08,
+      "completion": 7.84e-08
     },
     "openrouter::~z-ai/glm-latest": {
       "prompt": 6.99e-08,
       "completion": 1.4e-06
     },
-    "synthetic::hf:MiniMaxAI/MiniMax-M3": {
-      "prompt": 6e-07,
-      "completion": 1.2e-06
-    },
-    "synthetic::hf:Qwen/Qwen3.6-27B": {
+    "synthetic::hf:Qwen/Qwen3.8-27B": {
       "prompt": 4.5000000000000003e-07,
       "completion": 3.6000000000000003e-06
-    },
-    "synthetic::hf:deepseek-ai/DeepSeek-V4.1-Flash": {
-      "prompt": 6e-07,
-      "completion": 1.2e-06
     },
     "synthetic::hf:deepseek-ai/DeepSeek-V4.1-Flash-1017": {
       "prompt": 6e-07,
       "completion": 1.2e-06
     },
-    "synthetic::hf:moonshotai/Kimi-K2.7-Code": {
-      "prompt": 9.499999999999999e-07,
-      "completion": 4e-06
-    },
     "synthetic::hf:moonshotai/Kimi-K3": {
       "prompt": 3e-06,
       "completion": 1.5e-05
     },
-    "synthetic::hf:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4": {
-      "prompt": 3e-07,
-      "completion": 1e-06
+    "synthetic::hf:moonshotai/Kimi-K3.1-Pro": {
+      "prompt": 2e-06,
+      "completion": 1e-05
     },
     "synthetic::hf:openai/gpt-oss-120b": {
       "prompt": 1.0000000000000001e-07,
@@ -2512,10 +2632,6 @@
     "synthetic::hf:zai-org/GLM-4.7-Flash": {
       "prompt": 1.0000000000000001e-07,
       "completion": 5e-07
-    },
-    "synthetic::hf:zai-org/GLM-5.2": {
-      "prompt": 1.4e-06,
-      "completion": 4.4e-06
     },
     "synthetic::hf:zai-org/GLM-5.3": {
       "prompt": 1.4e-06,

@@ -455,7 +455,7 @@ class TestRefusalDetection:
         """A truncated output swaps the generator like a refusal does, with the billed model in the event."""
         configuration = CrossfireConfiguration(
             providers=tuple(
-                replace(provider, model_ids=(("gen-a", "wire-gen-a"),)) if provider.name == "opencode" else provider
+                replace(provider, model_ids=(("gen-a", "wire-gen-a"),)) if provider.name == "opencode-zen" else provider
                 for provider in DEFAULT_PROVIDER_CONFIGURATIONS
             ),
             generators=ModelGroup(names=("gen-a", "gen-b"), context_window=16000),

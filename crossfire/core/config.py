@@ -157,7 +157,7 @@ def load_configuration(
 
     providers = _parse_providers(raw)
     provider_name = str(
-        overrides.get("provider") or raw.get("provider") or ("openrouter" if raw.get("openrouter") else "opencode")
+        overrides.get("provider") or raw.get("provider") or ("openrouter" if raw.get("openrouter") else "opencode-zen")
     )
     active_provider = next((p for p in providers if p.name == provider_name), None)
     api_key_env = active_provider.api_key_env if active_provider else "OPENCODE_API_KEY"

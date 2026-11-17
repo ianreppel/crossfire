@@ -246,11 +246,11 @@ class TestProviderQualifiedPricing:
         )
 
     def test_keys_are_provider_qualified_and_keep_fallbacks(self):
-        keys = _pricing_keys_for(self._configuration("opencode"))("vendor/model")
+        keys = _pricing_keys_for(self._configuration("opencode-zen"))("vendor/model")
         assert keys == ("opencode::wire-model", "wire-model", "vendor/model")
 
     def test_explicit_provider_prefix_overrides_active_provider(self):
-        keys = _pricing_keys_for(self._configuration("opencode"))("openrouter:vendor/model")
+        keys = _pricing_keys_for(self._configuration("opencode-zen"))("openrouter:vendor/model")
         assert keys[0] == "openrouter::vendor/model"
 
     def test_estimate_picks_matching_provider_price(self):
@@ -267,7 +267,7 @@ class TestProviderQualifiedPricing:
             dry_run=True,
             enrich=False,
         )
-        zen = estimate_cost(self._configuration("opencode"), parameters, pricing, "")
+        zen = estimate_cost(self._configuration("opencode-zen"), parameters, pricing, "")
         go = estimate_cost(self._configuration("opencode-go"), parameters, pricing, "")
         assert zen.missing_models == ()
         assert go.missing_models == ()
@@ -284,7 +284,7 @@ class TestComputeCostFromPricing:
         parameters = RunParameters(mode=Mode.CODE, task=Task(instruction="x"), dry_run=True)
         orchestrator = Orchestrator(configuration, parameters)
         orchestrator._pricing = {"opencode::glm-5.3": (1e-6, 2e-6)}
-        cost = orchestrator._compute_cost("opencode", "glm-5.3", Usage(input_tokens=100, output_tokens=50))
+        cost = orchestrator._compute_cost("opencode-zen", "glm-5.3", Usage(input_tokens=100, output_tokens=50))
         assert cost == pytest.approx(100 * 1e-6 + 50 * 2e-6)
 
     def test_unknown_model_returns_none(self):
@@ -296,7 +296,7 @@ class TestComputeCostFromPricing:
         parameters = RunParameters(mode=Mode.CODE, task=Task(instruction="x"), dry_run=True)
         orchestrator = Orchestrator(configuration, parameters)
         orchestrator._pricing = {}
-        assert orchestrator._compute_cost("opencode", "missing", Usage(input_tokens=1, output_tokens=1)) is None
+        assert orchestrator._compute_cost("opencode-zen", "missing", Usage(input_tokens=1, output_tokens=1)) is None
 
     @pytest.mark.parametrize(
         ("cache_read_tokens", "cache_write_tokens"),
@@ -312,7 +312,7 @@ class TestComputeCostFromPricing:
         orchestrator = Orchestrator(configuration, parameters)
         orchestrator._pricing = {"opencode::glm-5.3": (1e-6, 2e-6)}
         cost = orchestrator._compute_cost(
-            "opencode",
+            "opencode-zen",
             "glm-5.3",
             Usage(
                 input_tokens=100,
@@ -327,13 +327,13 @@ class TestComputeCostFromPricing:
 class TestPricingKeysForPinnedAlias:
     def test_pricing_resolves_pinned_alias_to_the_wire_model_id(self) -> None:
         provider = ProviderConfiguration(
-            name="opencode",
+            name="opencode-zen",
             base_url="https://opencode.ai/zen/v1",
             api_key_env="OPENCODE_API_KEY",
             model_ids=(("openai/gpt-6-sol", "gpt-6-sol"),),
         )
-        configuration = CrossfireConfiguration(provider="opencode", providers=(provider,))
-        assert _pricing_keys_for(configuration)("opencode:openai/gpt-6-sol") == (
+        configuration = CrossfireConfiguration(provider="opencode-zen", providers=(provider,))
+        assert _pricing_keys_for(configuration)("opencode-zen:openai/gpt-6-sol") == (
             "opencode::gpt-6-sol",
             "gpt-6-sol",
             "openai/gpt-6-sol",

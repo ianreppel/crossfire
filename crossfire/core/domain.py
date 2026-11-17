@@ -41,7 +41,7 @@ class Mode(enum.StrEnum):
     WRITE = "write"
 
 
-_KNOWN_PROVIDER_PREFIXES: tuple[str, ...] = ("opencode-go", "opencode", "openrouter", "synthetic")
+_KNOWN_PROVIDER_PREFIXES: tuple[str, ...] = ("opencode-go", "opencode-zen", "openrouter", "synthetic")
 
 
 def split_provider_pin(model: str, provider_names: Collection[str]) -> tuple[str | None, str]:
@@ -104,7 +104,7 @@ class ProviderConfiguration:
 
 DEFAULT_PROVIDER_CONFIGURATIONS: tuple[ProviderConfiguration, ...] = (
     ProviderConfiguration(
-        name="opencode",
+        name="opencode-zen",
         base_url="https://opencode.ai/zen/v1",
         api_key_env="OPENCODE_API_KEY",
     ),
@@ -286,7 +286,7 @@ class CrossfireConfiguration:
     """Top-level configuration: model groups, search, limits, and per-mode overrides"""
 
     api_key_env: str = "OPENROUTER_API_KEY"
-    provider: str = "opencode"
+    provider: str = "opencode-zen"
     providers: tuple[ProviderConfiguration, ...] = DEFAULT_PROVIDER_CONFIGURATIONS
     enricher: ModelGroup = field(
         default_factory=lambda: ModelGroup(

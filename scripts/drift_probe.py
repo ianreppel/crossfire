@@ -30,10 +30,13 @@ def main() -> int:
 
     warnings: list[str] = []
 
-    zen_vendors = test_drift._zen_training_ids(vendor)
-    zen_shipped = set(test_drift._TRAINING_MODELS["opencode"])
+    zen_vendors = test_drift._zen_training_ids(vendor) - test_drift._CLIENT_GATED_WIRE_IDS
+    zen_shipped = set(test_drift._TRAINING_MODELS["opencode-zen"])
     if zen_vendors != zen_shipped:
         warnings.append(f"zen training: vendor={sorted(zen_vendors)} shipped={sorted(zen_shipped)}")
+    stale = test_drift._CLIENT_GATED_WIRE_IDS - test_drift._zen_training_ids(vendor)
+    if stale:
+        warnings.append(f"client-gated no longer vendor-flagged, remove the exception: {sorted(stale)}")
 
     rows = test_drift._go_policy_rows(vendor)
     candidates = vendor.endpoint_ids["opencode-go"] | set(test_drift._TRAINING_MODELS["opencode-go"])
@@ -60,7 +63,7 @@ def main() -> int:
         warnings.append(f"go unmapped vendor rows: {sorted(unmapped)}")
 
     protocols = test_drift._zen_endpoint_protocols(vendor)
-    opencode = next(item for item in test_drift.DEFAULT_PROVIDER_CONFIGURATIONS if item.name == "opencode")
+    opencode = next(item for item in test_drift.DEFAULT_PROVIDER_CONFIGURATIONS if item.name == "opencode-zen")
     mismatches = {
         wire_id: (protocol, test_drift.resolve_protocol(opencode, wire_id))
         for wire_id, protocol in protocols.items()

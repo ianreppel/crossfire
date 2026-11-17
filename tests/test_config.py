@@ -56,7 +56,7 @@ temperature_generators = 0.3
 
     def test_defaults_when_no_file(self):
         configuration = load_configuration(configuration_path=Path("/nonexistent/crossfire.toml"))
-        assert configuration.provider == "opencode"
+        assert configuration.provider == "opencode-zen"
         assert configuration.api_key_env == "OPENCODE_API_KEY"
         assert configuration.generators.names == ()
         assert configuration.limits.max_concurrent_requests == 10
@@ -72,9 +72,9 @@ temperature_generators = 0.3
         configuration_file = tmp_path / "crossfire.toml"
         configuration_file.write_text(
             """
-provider = "opencode"
+provider = "opencode-zen"
 
-[providers.opencode.model_ids]
+[providers.opencode-zen.model_ids]
 "vendor/model" = "vendor-wire"
 
 [providers.custom]
@@ -83,7 +83,7 @@ api_key_env = "CUSTOM_KEY"
 """
         )
         configuration = load_configuration(configuration_path=configuration_file)
-        opencode = next(provider for provider in configuration.providers if provider.name == "opencode")
+        opencode = next(provider for provider in configuration.providers if provider.name == "opencode-zen")
         assert opencode.resolve_wire_model_id("vendor/model") == "vendor-wire"
         assert opencode.resolve_wire_model_id("other/model") == "other/model"
 
@@ -103,7 +103,7 @@ api_key_env = "CUSTOM_KEY"
                 context_window=16000,
             ),
         )
-        on_opencode = replace(mixed, provider="opencode").resolve_for_mode("code")
+        on_opencode = replace(mixed, provider="opencode-zen").resolve_for_mode("code")
         assert on_opencode.generators.names == ("z-ai/glm-5.3",)
 
         on_openrouter = replace(mixed, provider="openrouter").resolve_for_mode("code")
@@ -111,13 +111,13 @@ api_key_env = "CUSTOM_KEY"
 
     def test_pinned_neutral_slug_resolves_through_the_alias_table(self) -> None:
         opencode = ProviderConfiguration(
-            name="opencode",
+            name="opencode-zen",
             base_url="https://opencode.ai/zen/v1",
             api_key_env="OPENCODE_API_KEY",
             model_ids=(("openai/gpt-6-sol", "gpt-6-sol"),),
         )
         assert opencode.resolve_wire_model_id("openai/gpt-6-sol") == "gpt-6-sol"
-        assert opencode.resolve_wire_model_id("opencode:openai/gpt-6-sol") == "gpt-6-sol"
+        assert opencode.resolve_wire_model_id("opencode-zen:openai/gpt-6-sol") == "gpt-6-sol"
 
     def test_pinned_native_id_passes_through(self) -> None:
         openrouter = ProviderConfiguration(
@@ -154,7 +154,7 @@ api_key_env = "CUSTOM_KEY"
             reviewers=ModelGroup(names=("rev-a",), context_window=16000),
             synthesizer=ModelGroup(names=("synth-a",), context_window=32000),
         )
-        on_opencode = replace(mixed, provider="opencode").resolve_for_mode("code")
+        on_opencode = replace(mixed, provider="opencode-zen").resolve_for_mode("code")
         assert on_opencode.generators.names == ("z-ai/glm-5.3",)
         assert on_opencode.generators.context_windows == ()
         assert on_opencode.generators.max_output_tokens_by_model == ()
@@ -177,7 +177,7 @@ api_key_env = "CUSTOM_KEY"
 [providers.openrouter]
 require_zdr = false
 
-[providers.opencode]
+[providers.opencode-zen]
 allow_training_models = true
 """
         )
@@ -185,7 +185,7 @@ allow_training_models = true
         relaxed = next(provider for provider in configuration.providers if provider.name == "openrouter")
         assert relaxed.require_zdr is False
         assert relaxed.deny_data_collection is True
-        permitted = next(provider for provider in configuration.providers if provider.name == "opencode")
+        permitted = next(provider for provider in configuration.providers if provider.name == "opencode-zen")
         assert permitted.allow_training_models is True
 
     def test_legacy_openrouter_section_keeps_privacy_settings(self, tmp_path: Path):
@@ -210,17 +210,17 @@ api_key_env = "MY_KEY"
         monkeypatch.setenv("OPENCODE_API_KEY", "oc-key")
         monkeypatch.setenv("OPENROUTER_API_KEY", "or-key")
 
-        assert get_api_key(replace(configuration, provider="opencode")) == "oc-key"
+        assert get_api_key(replace(configuration, provider="opencode-zen")) == "oc-key"
         assert get_api_key(replace(configuration, provider="openrouter")) == "or-key"
 
         monkeypatch.delenv("OPENROUTER_API_KEY")
         with pytest.raises(RuntimeError, match="OPENROUTER_API_KEY"):
             get_api_key(replace(configuration, provider="openrouter"))
 
-    def test_opencode_and_go_share_one_key(self):
+    def test_opencode_zen_and_go_share_one_key(self):
         configuration = load_configuration(configuration_path=Path("/nonexistent/crossfire.toml"))
         by_name = {provider.name: provider for provider in configuration.providers}
-        assert by_name["opencode"].api_key_env == "OPENCODE_API_KEY"
+        assert by_name["opencode-zen"].api_key_env == "OPENCODE_API_KEY"
         assert by_name["opencode-go"].api_key_env == "OPENCODE_API_KEY"
 
     def test_unknown_provider_is_flagged(self, tmp_path: Path):

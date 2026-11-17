@@ -1,7 +1,8 @@
 """Checks Crossfire's OpenCode policy tables and protocol mapping against vendor sources.
 
-``privacy.py`` and ``providers.py`` transcribe OpenCode's vendor pages. Network tests compare Crossfire's complete list
-of models whose input data OpenCode Zen may use for training or model improvement, OpenCode Go's training and retention
+``privacy.py`` and ``providers.py`` transcribe OpenCode's vendor pages. Network tests compare Crossfire's list of
+callable models whose input data OpenCode Zen may use for training or model improvement (client-gated endpoints are
+excluded, and the tests still require the vendor to flag them), OpenCode Go's training and retention
 tables, and Zen's documented protocol mapping. An offline test checks that configured model IDs resolve to wire IDs for
 every gateway.
 
@@ -37,6 +38,9 @@ _ENDPOINT_TO_PROTOCOL: list[tuple[str, Protocol]] = [
 ]
 
 _TOML_PATH = Path(__file__).resolve().parents[1] / "crossfire.toml"
+
+# Wire IDs the vendor flags for training but that reject non-OpenCode clients, so Crossfire can never call them.
+_CLIENT_GATED_WIRE_IDS: frozenset[str] = frozenset({"big-pickle"})
 
 
 def _bench_slugs() -> set[str]:
@@ -83,7 +87,7 @@ class _VendorPages:
         for name, url in _DOCS_URLS.items():
             self.docs[name] = _strip_tags(httpx.get(url, timeout=20, follow_redirects=True).text)
         for provider in DEFAULT_PROVIDER_CONFIGURATIONS:
-            if provider.name not in ("opencode", "opencode-go"):
+            if provider.name not in ("opencode-zen", "opencode-go"):
                 continue
             payload = httpx.get(f"{provider.base_url}/models", timeout=20, follow_redirects=True).json()
             items = payload.get("data", payload) if isinstance(payload, dict) else payload
@@ -109,7 +113,7 @@ def _wire_id_for(display_name: str, candidates: set[str]) -> str | None:
 def _zen_training_ids(vendor: _VendorPages) -> set[str]:
     """Reads the Zen privacy section and returns the wire IDs it marks as using prompt data."""
     lines = vendor.docs["zen"]
-    candidates = vendor.endpoint_ids["opencode"] | set(_TRAINING_MODELS["opencode"])
+    candidates = vendor.endpoint_ids["opencode-zen"] | set(_TRAINING_MODELS["opencode-zen"])
     start = next(index for index, line in enumerate(lines) if "All our models are hosted" in line)
     end = next((index for index, line in enumerate(lines[start:], start) if line.startswith("For teams")), len(lines))
 
@@ -198,16 +202,19 @@ def test_zen_training_parser_detects_explicit_training_language() -> None:
             "For teams",
         ]
     }
-    vendor.endpoint_ids = {"opencode": {"inkling-2-small-free"}}
+    vendor.endpoint_ids = {"opencode-zen": {"inkling-2-small-free"}}
     assert _zen_training_ids(vendor) == {"inkling-2-small-free"}
 
 
 def test_zen_training_matches_the_vendor_catalogue(vendor: _VendorPages) -> None:
-    vendors = _zen_training_ids(vendor)
-    shipped = set(_TRAINING_MODELS["opencode"])
-    assert vendors == shipped
-    bench = _bench_wire_ids("opencode")
-    dead_bench_entries = (shipped & bench) - vendor.endpoint_ids["opencode"]
+    flagged = _zen_training_ids(vendor)
+    # Zen documents Big Pickle as training on input data, but the endpoint rejects non-OpenCode clients with
+    # FreeTierError, so Crossfire can never call it headless. It stays out of the policy table; the vendor must
+    # still flag it, so this exception fails loudly and self-cleans when Zen delists the model.
+    assert flagged >= _CLIENT_GATED_WIRE_IDS
+    assert flagged - _CLIENT_GATED_WIRE_IDS == set(_TRAINING_MODELS["opencode-zen"])
+    bench = _bench_wire_ids("opencode-zen")
+    dead_bench_entries = (flagged & bench) - vendor.endpoint_ids["opencode-zen"]
     assert dead_bench_entries == set(), f"bench training entries are off the live endpoint: {dead_bench_entries}"
 
 
@@ -242,7 +249,7 @@ def test_go_classification_matches_the_vendor_catalogue(vendor: _VendorPages) ->
 
 def test_protocols_match_the_vendor_catalogue(vendor: _VendorPages) -> None:
     protocols = _zen_endpoint_protocols(vendor)
-    opencode = next(provider for provider in DEFAULT_PROVIDER_CONFIGURATIONS if provider.name == "opencode")
+    opencode = next(provider for provider in DEFAULT_PROVIDER_CONFIGURATIONS if provider.name == "opencode-zen")
     mismatches = {
         wire_id: (protocol, resolve_protocol(opencode, wire_id))
         for wire_id, protocol in protocols.items()

@@ -20,12 +20,13 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-# Wire model IDs whose input data the gateway may use for training or model improvement. Zen lists them as exceptions
-# to its zero-retention pledge; Go's privacy table marks them "Yes" for model training.
+# Wire model IDs whose input data the gateway may use for training or model improvement, restricted to models
+# Crossfire can actually call. Zen lists them as exceptions to its zero-retention pledge; Go's privacy table marks
+# them "Yes" for model training. Client-gated endpoints (non-OpenCode clients get FreeTierError) are tracked in
+# tests/test_drift.py instead, because Crossfire can never send them.
 _TRAINING_MODELS: dict[str, frozenset[str]] = {
-    "opencode": frozenset(
+    "opencode-zen": frozenset(
         {
-            "big-pickle",
             "flint-40b-free",
             "iceman-free",
             "inkling-2-small-free",
@@ -58,7 +59,7 @@ _RETENTION_MODELS: dict[str, dict[str, str]] = {
 
 # Gateway-wide data-use and retention caveats that the vendor states without listing them in a per-model table.
 _GATEWAY_DATA_POLICY_NOTES: dict[str, str] = {
-    "opencode": (
+    "opencode-zen": (
         "OpenCode Zen forwards requests for OpenAI and Anthropic models to those providers. "
         "Those providers retain the requests for 30 days. "
         "The OpenCode Zen privacy docs mention Mistral's retention policy. "

@@ -61,9 +61,8 @@ def _with_provider_replacements(
 
 class TestTrainingModels:
     def test_matches_the_documented_offenders_exactly(self) -> None:
-        assert training_models("opencode") == frozenset(
+        assert training_models("opencode-zen") == frozenset(
             {
-                "big-pickle",
                 "flint-40b-free",
                 "iceman-free",
                 "inkling-2-small-free",
@@ -85,7 +84,7 @@ class TestTrainingModels:
     def test_refuses_every_live_training_model(self) -> None:
         assert (
             training_violations(
-                "opencode",
+                "opencode-zen",
                 [
                     "iceman-free",
                     "inkling-2-small-free",
@@ -99,7 +98,7 @@ class TestTrainingModels:
         assert training_violations("opencode-go", ["iceman-contributor-free"]) != []
 
     def test_explains_model_improvement_use_in_the_error(self) -> None:
-        violation = training_violations("opencode", ["iceman-free"])[0]
+        violation = training_violations("opencode-zen", ["iceman-free"])[0]
         assert "may use input data" in violation
         assert "training or model improvement" in violation
 
@@ -110,10 +109,10 @@ class TestTrainingModels:
         assert "allow_training_models = true" in violations[0]
 
     def test_zero_retention_models_are_not_offenders(self):
-        assert training_violations("opencode", ["space-bunny-free", "claude-opus-5-5"]) == []
+        assert training_violations("opencode-zen", ["space-bunny-free", "claude-opus-5-5"]) == []
 
     def test_openrouter_relies_on_request_routing_not_model_names(self):
-        assert training_violations("openrouter", ["big-pickle"]) == []
+        assert training_violations("openrouter", ["iceman-free"]) == []
 
 
 class TestRetentionNotices:
@@ -134,7 +133,7 @@ class TestRetentionNotices:
         assert retention_notices("synthetic", ["syn:large:text"]) == []
 
     def test_gateway_data_policy_note_covers_zen_api_traffic(self):
-        assert gateway_data_policy_note("opencode") == _ZEN_DATA_POLICY_NOTE
+        assert gateway_data_policy_note("opencode-zen") == _ZEN_DATA_POLICY_NOTE
         assert gateway_data_policy_note("synthetic") == ""
 
 
@@ -142,7 +141,7 @@ class TestValidation:
     @pytest.mark.parametrize("model", ["iceman-free", "inkling-2-small-free"])
     def test_configured_zen_training_model_fails_validation(self, model: str) -> None:
         configuration = _configuration(
-            "opencode",
+            "opencode-zen",
             generators=ModelGroup(names=(model,), context_window=200000),
         )
         errors = configuration.validate(1, 0)
@@ -178,7 +177,7 @@ class TestDataPolicyNotices:
         assert mapped.data_policy_notices() == ["opencode-go retains prompts sent to 'grok-4.7' for 30 days"]
 
     def test_zen_runs_report_the_api_retention_caveat(self):
-        assert _configuration("opencode").data_policy_notices() == [_ZEN_DATA_POLICY_NOTE]
+        assert _configuration("opencode-zen").data_policy_notices() == [_ZEN_DATA_POLICY_NOTE]
 
     def test_synthetic_runs_report_nothing(self):
         assert _configuration("synthetic").data_policy_notices() == []

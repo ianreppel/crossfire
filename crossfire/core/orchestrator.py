@@ -31,7 +31,7 @@ from crossfire.core.domain import (
     Task,
 )
 from crossfire.core.exclamations import exclaim
-from crossfire.core.pricing import PRICING_FILENAME, load_pricing
+from crossfire.core.pricing import PRICING_FILENAME, load_pricing, pricing_qualifier
 from crossfire.core.progress import NoOpProgress, ProgressCallback
 from crossfire.core.prompts import (
     build_enrichment_prompt,
@@ -1034,7 +1034,7 @@ class Orchestrator:
         if usage.cache_read_tokens or usage.cache_write_tokens:
             return None
         pricing = self._load_pricing()
-        entry = pricing.get(f"{provider_name}::{wire_model_id}") or pricing.get(wire_model_id)
+        entry = pricing.get(f"{pricing_qualifier(provider_name)}::{wire_model_id}") or pricing.get(wire_model_id)
         if entry is None:
             return None
         input_price, output_price = entry

@@ -28,6 +28,15 @@ PRICING_FILENAME = "pricing.json"
 # models.dev reports prices per million tokens; pricing.json stores per-token values.
 _PER_MILLION = 1_000_000
 _MODELS_DEV_PROVIDER_IDS = ("opencode", "opencode-go", "synthetic")
+# models.dev catalogues the Zen gateway under the ID "opencode"; the Crossfire provider name is "opencode-zen",
+# symmetric with "opencode-go". Pricing-cache keys use the catalog ID, so lookups map one to the other.
+_PRICING_QUALIFIER_BY_PROVIDER: dict[str, str] = {"opencode-zen": "opencode"}
+
+
+def pricing_qualifier(provider_name: str) -> str:
+    """Returns the pricing-cache qualifier for *provider_name* (the models.dev catalog ID)."""
+    return _PRICING_QUALIFIER_BY_PROVIDER.get(provider_name, provider_name)
+
 
 # Default output tokens per call when the instruction has no explicit length signal.
 # ~3,500 words: a substantial article, neither a tweet nor a novel.
@@ -159,7 +168,11 @@ def _pricing_keys_for(
         wire_model_id = (
             provider.resolve_wire_model_id(neutral) if provider else strip_provider_pin(name, provider_names)
         )
-        return (f"{provider_name}::{wire_model_id}", wire_model_id, strip_provider_pin(name, provider_names))
+        return (
+            f"{pricing_qualifier(provider_name)}::{wire_model_id}",
+            wire_model_id,
+            strip_provider_pin(name, provider_names),
+        )
 
     return keys_for
 
