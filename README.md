@@ -248,6 +248,9 @@ The controls differ by gateway:
   - By default, Crossfire refuses runs that use a model in Crossfire's OpenCode Go training table.
   - OpenCode Go offers no per-request controls over retention or over input-data use for training.
   - OpenCode Go retains prompts for 30 days for Grok 4.7, GPT-6 Luna, GPT-5.6 Luna, Claude Haiku 5.5, and Beam Free.
+  - OpenCode Go retains Gemini 4 Argon prompts for 55 days.
+  - OpenCode Go marks Muse Spark 1.3 Contributor, Muse Spark 1.2 Contributor, and Iceman Contributor Free "Not ZDR" and states no retention figure for them.
+    Crossfire refuses those three models in any case.
   - OpenCode Go retains no prompts for other OpenCode Go models.
 - [`synthetic`](https://synthetic.new/policies/privacy)
   - Crossfire applies no data-use enforcement to Synthetic.
@@ -260,9 +263,10 @@ The [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy) list thes
   Zen does not use those inputs for training.
 - Zen retains Iceman Free input data and uses it to improve Iceman Free.
   The docs do not state the retention period.
-- Zen retains Inkling 2 Small Free input data and may use it for model training.
+- Zen retains Tidepool Alpha Free input data and uses it to improve Tidepool Alpha Free.
   The docs do not state the retention period.
 The [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy) say Zen forwards requests for OpenAI and Anthropic models to those providers, which retain those requests for 30 days.
+It says that Google API requests are retained for 55 days and that xAI API requests are retained for 30 days.
 The [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy) mention Mistral's retention policy but do not identify which models it applies to.
 At run start, Crossfire logs a data-use and retention note for the active gateway when one is available.
 It also logs per-model notices for configured models listed in the active gateway's retention table.

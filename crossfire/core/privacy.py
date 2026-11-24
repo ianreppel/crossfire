@@ -28,11 +28,9 @@ _TRAINING_MODELS: dict[str, frozenset[str]] = {
             "big-pickle",
             "flint-40b-free",
             "iceman-free",
-            "inkling-2-small-free",
-            "mimo-v2.6-flash-free",
-            "nemotron-3-ultra-free",
             "nemotron-3.5-lightning-free",
             "nemotron-3.5-super-vl-free",
+            "tidepool-alpha-free",
         }
     ),
     "opencode-go": frozenset(
@@ -50,6 +48,7 @@ _RETENTION_MODELS: dict[str, dict[str, str]] = {
     "opencode-go": {
         "beam-free": "30 days",
         "claude-haiku-5-5": "30 days",
+        "gemini-4-argon": "55 days",
         "gpt-5.6-luna": "30 days",
         "gpt-6-luna": "30 days",
         "grok-4.7": "30 days",
@@ -63,12 +62,14 @@ _GATEWAY_DATA_POLICY_NOTES: dict[str, str] = {
         "Those providers retain the requests for 30 days. "
         "The OpenCode Zen privacy docs mention Mistral's retention policy. "
         "They do not identify which models it applies to. "
+        "OpenCode Zen states that Google API requests are retained for 55 days. "
+        "It states that xAI API requests are retained for 30 days. "
         "OpenCode Zen retains Beam Free prompts and other inputs for 30 days. "
         "It does not use those inputs for training. "
         "OpenCode Zen retains Iceman Free input data. "
         "It uses that data for model improvement. The docs do not state the retention period. "
-        "OpenCode Zen retains Inkling 2 Small Free input data. "
-        "It may use that data for model training. The docs do not state the retention period."
+        "OpenCode Zen retains Tidepool Alpha Free input data. "
+        "It uses that data for model improvement. The docs do not state the retention period."
     ),
 }
 

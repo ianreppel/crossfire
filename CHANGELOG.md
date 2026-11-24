@@ -9,8 +9,11 @@
 
 ### Fixed
 - Refreshed the policy tables from the vendor pages: Zen's training list matches its documented exceptions again (fixing a Nemotron wire ID that could never match), and Go's lists gain Iceman Contributor Free, Claude Haiku 5.5, and Beam Free while dropping the departed Grok 4.6.
+- Refreshed the policy tables again from the live pages: Tidepool Alpha Free joins Zen's training list while Inkling 2 Small Free, MiMo-V2.6-Flash Free, and Nemotron 3 Ultra Free leave it, Go's table gains Gemini 4 Argon at 55 days, and the run-start note now gives Google's 55-day and xAI's 30-day API retention.
+- OpenCode Go's privacy table lost its training column.
+  The drift test reads the two-column retention table and the per-model notes that now carry the data use, and a fixture pins that page shape.
 - When OpenCode Zen is active, Crossfire refuses runs that use Iceman Free because Zen uses Iceman Free input data for model improvement, as stated in the [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy).
-- When OpenCode Zen is active, Crossfire refuses runs that use Inkling 2 Small Free because Zen may use Inkling 2 Small Free input data for model training, as stated in the [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy).
+- When OpenCode Zen is active, Crossfire refuses runs that use Tidepool Alpha Free because Zen retains Tidepool Alpha Free input data and uses it for model improvement, as stated in the [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy).
 - OpenCode Zen policy drift tests compare Crossfire's complete list of models whose input data OpenCode Zen may use for training or model improvement with the [OpenCode Zen privacy docs](https://opencode.ai/docs/zen/#privacy).
 - OpenCode Go policy drift tests compare Crossfire's complete training and retention tables with the [OpenCode Go privacy docs](https://opencode.ai/docs/go/#privacy).
 - OpenCode Zen protocol drift tests compare Crossfire's protocol mapping with the protocol documented for each endpoint in the [OpenCode Zen docs](https://opencode.ai/docs/zen/).

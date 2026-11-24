@@ -32,6 +32,16 @@ _DOCS_URLS = {
 
 _MODEL_ID_REGEX = re.compile(r"^[a-z0-9][a-z0-9.:-]*$")
 
+# Go's privacy table states one retention figure per model. Training is no longer a column: the page marks a model
+# "Not ZDR" and states the data use in the note under the table.
+_GO_RETENTION_REGEX = re.compile(r"^\*?\d+ days\*?$")
+
+_GO_NO_RETENTION_FIGURE = "Not ZDR"
+
+_GO_TRAINING_PHRASES = ("to train", "improve the model")
+
+_GO_NOTE_HEADING_MAX_LENGTH = 80
+
 _ENDPOINT_TO_PROTOCOL: list[tuple[str, Protocol]] = [
     ("openai/v1/chat/completions", "chat"),
     ("anthropic/v1/messages", "messages"),
@@ -148,19 +158,77 @@ def _zen_training_ids(vendor: _VendorPages) -> set[str]:
     return offenders
 
 
-def _go_policy_rows(vendor: _VendorPages) -> dict[str, tuple[str, str]]:
-    """Reads Go's privacy table as display name -> (training, retention) rows."""
-    lines = vendor.docs["go"]
+def _go_privacy_section(lines: list[str]) -> list[str]:
+    """Returns Go's privacy section, from its retention table header to the next page section."""
     start = next(index for index, line in enumerate(lines) if line == "Data retention")
-    rows: dict[str, tuple[str, str]] = {}
-    index = start + 1
-    while index + 2 < len(lines):
-        name, training, retention = lines[index], lines[index + 1], lines[index + 2]
-        if training not in ("Yes", "Not used"):
+    end = next(
+        (index for index, line in enumerate(lines[start:], start) if line == "Background"),
+        len(lines),
+    )
+    return lines[start:end]
+
+
+def _go_retention_rows(section: list[str]) -> tuple[dict[str, str], int]:
+    """Reads the two-column retention table as display name -> stated retention, and the offset of the notes."""
+    rows: dict[str, str] = {}
+    index = 1
+    while index + 1 < len(section):
+        name, retention = section[index], section[index + 1]
+        if not (_GO_RETENTION_REGEX.match(retention) or retention == _GO_NO_RETENTION_FIGURE):
             break
-        rows[name] = (training, retention)
-        index += 3
-    return rows
+        rows[name] = retention
+        index += 2
+    return rows, index
+
+
+def _go_policy_notes(section: list[str]) -> dict[str, str]:
+    """Reads the per-model notes under the table as normalised display name -> note text."""
+    notes: dict[str, str] = {}
+    names: list[str] = []
+    buffer: list[str] = []
+
+    def flush() -> None:
+        text = " ".join(buffer)
+        for name in names:
+            notes[_normalise(name)] = text
+
+    for line in section:
+        if line.endswith(":") and len(line) <= _GO_NOTE_HEADING_MAX_LENGTH:
+            flush()
+            names = [part.strip() for part in line[:-1].split("/")]
+            buffer = []
+            continue
+        if names:
+            buffer.append(line)
+    flush()
+    return notes
+
+
+def _go_note_claims_training(note: str) -> bool:
+    """Reports whether a per-model note states that prompts train or improve a model."""
+    for sentence in note.split("."):
+        lowered = f" {sentence.strip().lower()} "
+        if " not " in lowered:
+            continue
+        if any(phrase in lowered for phrase in _GO_TRAINING_PHRASES):
+            return True
+    return False
+
+
+def _go_retention_days(retention: str) -> int | None:
+    """Returns the retention day count the row states, or None when it states no figure."""
+    match = re.match(r"^\*?(\d+) days", retention)
+    return int(match.group(1)) if match else None
+
+
+def _go_privacy_rows(lines: list[str]) -> dict[str, tuple[bool, str]]:
+    """Reads Go's privacy section as display name -> (trains on prompts, stated retention)."""
+    section = _go_privacy_section(lines)
+    rows, table_end = _go_retention_rows(section)
+    notes = _go_policy_notes(section[table_end:])
+    return {
+        name: (_go_note_claims_training(notes.get(_normalise(name), "")), retention) for name, retention in rows.items()
+    }
 
 
 def _zen_endpoint_protocols(vendor: _VendorPages) -> dict[str, Protocol]:
@@ -214,30 +282,35 @@ def test_zen_training_matches_the_vendor_catalogue(vendor: _VendorPages) -> None
 
 
 def test_go_classification_matches_the_vendor_catalogue(vendor: _VendorPages) -> None:
-    rows = _go_policy_rows(vendor)
+    rows = _go_privacy_rows(vendor.docs["go"])
     bench = _bench_wire_ids("opencode-go")
     candidates = (
         vendor.endpoint_ids["opencode-go"]
         | set(_TRAINING_MODELS["opencode-go"])
         | set(_RETENTION_MODELS["opencode-go"])
     )
-    mapped = {name for name in rows if _wire_id_for(name, candidates) is not None}
-    classified = {
-        name
-        for name, (trains, retention) in rows.items()
-        if trains == "Yes" or retention.strip("* ").lower() != "0 days"
-    }
-    training = {_wire_id_for(name, candidates) for name in classified if rows[name][0] == "Yes"}
-    retaining = {_wire_id_for(name, candidates) for name in classified if rows[name][0] != "Yes"}
-    training.discard(None)
-    retaining.discard(None)
-
-    unmapped = {name for name in classified - mapped if _wire_id_for(name, candidates) is None}
+    unmapped = {name for name in rows if _wire_id_for(name, candidates) is None}
     assert unmapped == set(), f"vendor classifies models with no known wire ID: {unmapped}"
-    assert training == set(_TRAINING_MODELS["opencode-go"])
-    assert retaining == set(_RETENTION_MODELS["opencode-go"])
+    silent = {
+        name for name, (trains, retention) in rows.items() if not trains and _go_retention_days(retention) is None
+    }
+    assert silent == set(), f"Go states neither training nor a retention figure for: {silent}"
 
-    all_mapped = {_wire_id_for(name, candidates) for name in rows if _wire_id_for(name, candidates) is not None}
+    training = {_wire_id_for(name, candidates) for name, (trains, _) in rows.items() if trains}
+    stated_days = {
+        _wire_id_for(name, candidates): _go_retention_days(retention)
+        for name, (trains, retention) in rows.items()
+        if not trains and (_go_retention_days(retention) or 0) > 0
+    }
+    training.discard(None)
+    shipped_days = {
+        wire_id: int(retention.split()[0]) for wire_id, retention in _RETENTION_MODELS["opencode-go"].items()
+    }
+
+    assert training == set(_TRAINING_MODELS["opencode-go"])
+    assert stated_days == shipped_days
+
+    all_mapped = {_wire_id_for(name, candidates) for name in rows}
     silent_bench = bench - all_mapped
     assert silent_bench == set(), f"Go table is silent on bench wire IDs (classify or remove): {silent_bench}"
 

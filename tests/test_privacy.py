@@ -24,12 +24,14 @@ _ZEN_DATA_POLICY_NOTE = (
     "Those providers retain the requests for 30 days. "
     "The OpenCode Zen privacy docs mention Mistral's retention policy. "
     "They do not identify which models it applies to. "
+    "OpenCode Zen states that Google API requests are retained for 55 days. "
+    "It states that xAI API requests are retained for 30 days. "
     "OpenCode Zen retains Beam Free prompts and other inputs for 30 days. "
     "It does not use those inputs for training. "
     "OpenCode Zen retains Iceman Free input data. "
     "It uses that data for model improvement. The docs do not state the retention period. "
-    "OpenCode Zen retains Inkling 2 Small Free input data. "
-    "It may use that data for model training. The docs do not state the retention period."
+    "OpenCode Zen retains Tidepool Alpha Free input data. "
+    "It uses that data for model improvement. The docs do not state the retention period."
 )
 
 
@@ -66,11 +68,9 @@ class TestTrainingModels:
                 "big-pickle",
                 "flint-40b-free",
                 "iceman-free",
-                "inkling-2-small-free",
-                "mimo-v2.6-flash-free",
-                "nemotron-3-ultra-free",
                 "nemotron-3.5-lightning-free",
                 "nemotron-3.5-super-vl-free",
+                "tidepool-alpha-free",
             }
         )
         assert training_models("opencode-go") == frozenset(
@@ -88,7 +88,7 @@ class TestTrainingModels:
                 "opencode",
                 [
                     "iceman-free",
-                    "inkling-2-small-free",
+                    "tidepool-alpha-free",
                     "flint-40b-free",
                     "nemotron-3.5-lightning-free",
                     "nemotron-3.5-super-vl-free",
@@ -122,12 +122,15 @@ class TestRetentionNotices:
         assert len(notices) == 2
         assert any("grok-4.7" in notice and "30 days" in notice for notice in notices)
 
-    def test_notices_every_model_the_go_table_marks_30_day(self):
+    def test_notices_every_model_the_go_table_marks_retained(self):
         notices = retention_notices(
             "opencode-go",
             ["beam-free", "claude-haiku-5-5", "gpt-5.6-luna", "gpt-6-luna", "grok-4.7"],
         )
         assert len(notices) == 5
+        assert retention_notices("opencode-go", ["gemini-4-argon"]) == [
+            "opencode-go retains prompts sent to 'gemini-4-argon' for 55 days"
+        ]
         assert not retention_notices("opencode-go", ["grok-4.6"])
 
     def test_silent_for_zero_retention_gateways(self):
@@ -139,7 +142,7 @@ class TestRetentionNotices:
 
 
 class TestValidation:
-    @pytest.mark.parametrize("model", ["iceman-free", "inkling-2-small-free"])
+    @pytest.mark.parametrize("model", ["iceman-free", "tidepool-alpha-free"])
     def test_configured_zen_training_model_fails_validation(self, model: str) -> None:
         configuration = _configuration(
             "opencode",
