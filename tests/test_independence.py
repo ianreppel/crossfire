@@ -34,7 +34,11 @@ class TestReviewerIsolation:
             candidate=candidate,
         )
 
-        assert "REVIEW" not in prompt.upper().replace("[CANDIDATE", "").replace("candidate", "")
+        repair_target_carve_out = "[REPAIR TARGET]"
+        sanitized = prompt.upper().replace("[CANDIDATE", "").replace("candidate", "")
+        sanitized = sanitized.replace(repair_target_carve_out.upper(), "")
+
+        assert "REVIEW" not in sanitized
 
     def test_reviewer_prompt_contains_rules_and_instruction(self):
         candidate = Candidate(text="Candidate text", model="g0", round=1, index=0)

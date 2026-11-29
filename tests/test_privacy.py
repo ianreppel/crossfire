@@ -70,6 +70,7 @@ class TestTrainingModels:
                 "iceman-free",
                 "nemotron-3.5-lightning-free",
                 "nemotron-3.5-super-vl-free",
+                "seaglass-alpha-free",
                 "tidepool-alpha-free",
             }
         )

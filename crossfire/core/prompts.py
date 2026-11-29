@@ -322,6 +322,10 @@ class EnvelopeError(ValueError):
     """Raised when a machine-readable control envelope is missing or malformed."""
 
 
+class ReviewBasisConfigurationError(ValueError):
+    """Raised when a bounce-back round lacks the previous artefact its review basis requires."""
+
+
 @dataclass(frozen=True)
 class ControlEnvelope:
     """Parsed control envelope: a fixed ASCII line that ends a reviewer or adjudicator reply.
@@ -477,6 +481,16 @@ def build_generator_prompt(
     return system, user
 
 
+_REPAIR_TARGET_HEADER = "[REPAIR TARGET]"
+_FULL_SHA256_REGEX = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _repair_target_prefix(repair_target: str) -> str:
+    """Returns the eight-character hash prefix that identifies the previous artefact."""
+    value = repair_target.strip()
+    return value[:8] if _FULL_SHA256_REGEX.fullmatch(value) else value
+
+
 def build_reviewer_prompt(
     *,
     mode: Mode,
@@ -486,6 +500,9 @@ def build_reviewer_prompt(
     search_results: str = "",
     search_enabled: bool = False,
     language_tag: str = "",
+    round_num: int = 1,
+    repair_target: str = "",
+    accepted_findings: Sequence[str] = (),
 ) -> tuple[str, str]:
     rules_text = rules or MODE_RULES[mode]
     system = _REVIEWER_SYSTEM[mode]
@@ -495,6 +512,28 @@ def build_reviewer_prompt(
         f"\n[RULES]\n{rules_text}",
         f"\n[CANDIDATE ({candidate.label})]\n{candidate.text}",
     ]
+
+    if round_num > 1:
+        finding_ids: list[str] = []
+        for finding in accepted_findings:
+            finding_id = str(finding).strip()
+            if finding_id and finding_id not in finding_ids:
+                finding_ids.append(finding_id)
+        if finding_ids:
+            target_prefix = _repair_target_prefix(repair_target)
+            if not target_prefix:
+                raise ReviewBasisConfigurationError(
+                    "Round 2 and later reviews need the hash of round-1/synthesis.md; the previous artefact is missing."
+                )
+            lines = [
+                _REPAIR_TARGET_HEADER,
+                "Source: round-1/synthesis.md",
+                f"Previous artefact sha256 prefix: {target_prefix}",
+                "Accepted finding ids:",
+                *(f"- {finding_id}" for finding_id in finding_ids),
+                "For each id, state whether the change resolves it or leaves it open.",
+            ]
+            parts.append("\n" + "\n".join(lines) + "\n")
 
     parts.append(_format_search_block(search_results))
 

@@ -181,8 +181,7 @@ class RunArchive:
         """Claims the run directory for this process.
 
         A second writer is refused while the recorded owner is alive, because two processes appending one journal would
-        interleave.
-        Resume adopts only a stale pid, and ownership changes are serialized by a file lock.
+        interleave. Resume adopts only a stale pid, and ownership changes are serialized by a file lock.
         """
         owner = RunOwner(pid=os.getpid(), started_at=datetime.now(UTC).isoformat(timespec="seconds"))
         with self._locked_owner_file() as handle:
@@ -275,6 +274,29 @@ class RunArchive:
         self._write(
             f"round-{review.round}/review-c{review.candidate_index}-{name}.md",
             review.text,
+        )
+
+    def save_review_basis(
+        self,
+        *,
+        round_num: int,
+        source_path: str,
+        source_sha256: str,
+        accepted_findings: Sequence[str],
+    ) -> None:
+        """Journals the structured bounce-back basis for one round, never text from a model reply."""
+        finding_ids: list[str] = []
+        for finding in accepted_findings:
+            finding_id = str(finding).strip()
+            if finding_id and finding_id not in finding_ids:
+                finding_ids.append(finding_id)
+        self.journal.append(
+            "review_basis",
+            round=round_num,
+            source_path=source_path,
+            source_sha256=source_sha256,
+            source_sha8=source_sha256[:8],
+            accepted_findings=finding_ids,
         )
 
     def save_synthesis(self, result: SynthesisResult) -> None:

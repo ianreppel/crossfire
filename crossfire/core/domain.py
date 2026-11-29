@@ -14,7 +14,7 @@ from crossfire.core.tokens import compute_token_budget
 
 
 class Role(enum.StrEnum):
-    """LLM role within a round, plus the two roles that work across branches"""
+    """LLM role within a round, plus the two roles that work across branches."""
 
     ENRICHER = "enricher"
     GENERATOR = "generator"
@@ -25,7 +25,7 @@ class Role(enum.StrEnum):
 
 
 class Phase(enum.StrEnum):
-    """Sequential phase within a round, plus the phases that bracket the whole run"""
+    """Sequential phase within a round, plus the phases that bracket the whole run."""
 
     ENRICHMENT = "enrichment"
     TRANSLATE = "translate"

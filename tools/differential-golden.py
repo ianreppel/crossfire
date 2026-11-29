@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Regenerate the byte-compatibility golden from a pinned baseline tree.
 
-    python3 tools/differential-golden.py <baseline-tree> tests/fixtures/byte-compat.json
+python3 tools/differential-golden.py <baseline-tree> tests/fixtures/byte-compat.json
 
-The baseline for the current golden is main at ba8c958. Record the commit in the JSON so a later reader knows which
-tree produced it.
+The baseline for the current golden is main at ba8c958. Record the commit in the JSON so a later reader knows which tree
+produced it.
 """
 
 from __future__ import annotations

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, cast
@@ -52,6 +53,7 @@ from crossfire.core.pricing import PRICING_FILENAME, load_pricing
 from crossfire.core.progress import NoOpProgress, ProgressCallback
 from crossfire.core.prompts import (
     EnvelopeError,
+    ReviewBasisConfigurationError,
     build_cross_branch_adjudicator_prompt,
     build_enrichment_prompt,
     build_generator_prompt,
@@ -93,6 +95,7 @@ from crossfire.core.translation import (
 )
 
 MAX_CONSECUTIVE_ROUND_FAILURES = 2
+_REPAIR_SOURCE_PATH = "round-1/synthesis.md"
 
 _RETRIABLE_ERRORS: tuple[type[Exception], ...] = (
     httpx.HTTPStatusError,
@@ -179,6 +182,8 @@ class Orchestrator:
         # On --resume the journal decides which units are already done: a unit counts only while its artefact hash
         # still matches the file on disk.
         self._journal_records: list[dict[str, Any]] = []
+        # Accepted finding ids come from the synthesis decision, which is stripped from the saved artefact.
+        self._accepted_findings: dict[int, tuple[str, ...]] = {}
         self._task_sha256 = ""
         self._configuration_sha256 = ""
 
@@ -709,6 +714,53 @@ class Orchestrator:
             "predecessor_sha256": sha256_text(previous_synthesis),
         }
 
+    @staticmethod
+    def _finding_ids(decisions: Sequence[Any]) -> tuple[str, ...]:
+        """Returns the unique accepted finding ids from synthesis decisions, in order."""
+        accepted: list[str] = []
+        for decision in decisions:
+            kept = decision.kept if isinstance(getattr(decision, "kept", None), list) else []
+            for finding in kept:
+                finding_id = str(finding).strip()
+                if finding_id and finding_id not in accepted:
+                    accepted.append(finding_id)
+        return tuple(accepted)
+
+    def _journal_findings(self, round_num: int) -> tuple[str, ...]:
+        """Recovers accepted finding ids from a journalled round, which survives a resume."""
+        for record in reversed(self._journal_records):
+            if record.get("event") != "round_completed" or record.get("round") != round_num:
+                continue
+            entries = record.get("accepted_findings")
+            if not isinstance(entries, list):
+                return ()
+            return tuple(dict.fromkeys(str(item).strip() for item in entries if str(item).strip()))
+        return ()
+
+    def _review_basis(self, round_num: int, previous_synthesis: str) -> tuple[str, tuple[str, ...], str]:
+        """Returns the previous artefact's hash, accepted finding ids, and full hash for one round.
+
+        An empty tuple means there is nothing to bounce back, so the round needs no repair block and no artefact.
+        """
+        if round_num <= 1 or self._active_archive is None:
+            return "", (), ""
+        accepted = self._accepted_findings.get(1, ())
+        if not accepted:
+            decisions, _ = parse_synthesis_decision(previous_synthesis)
+            accepted = self._finding_ids(decisions)
+        if not accepted:
+            accepted = self._journal_findings(1)
+        if not accepted:
+            return "", (), ""
+        source = (self._active_archive.base / _REPAIR_SOURCE_PATH) if self._active_archive else None
+        if source is None or not source.is_file():
+            raise ReviewBasisConfigurationError(
+                f"Round {round_num} needs {_REPAIR_SOURCE_PATH} to carry the accepted findings into review."
+            )
+        text = source.read_text(encoding="utf-8")
+        digest = sha256_text(text)
+        return digest, tuple(accepted), digest
+
     def _journal_round(
         self, branch: str, round_num: int, synthesis_text: str, previous_synthesis: str, *, early_stop: bool
     ) -> None:
@@ -722,6 +774,7 @@ class Orchestrator:
             path=self._active_archive.record_path(f"round-{round_num}/synthesis.md"),
             sha256=sha256_text(synthesis_text),
             early_stop=early_stop,
+            accepted_findings=list(self._accepted_findings.get(round_num, ())),
             **self._round_inputs(previous_synthesis),
         )
 
@@ -1088,6 +1141,15 @@ class Orchestrator:
     async def _run_round(self, round_num: int, previous_synthesis: str) -> RoundResult | None:
         """Executes one generate -> review -> synthesize cycle, returning None on failure."""
 
+        repair_target, accepted_findings, source_sha256 = self._review_basis(round_num, previous_synthesis)
+        if repair_target and self._active_archive:
+            self._active_archive.save_review_basis(
+                round_num=round_num,
+                source_path=_REPAIR_SOURCE_PATH,
+                source_sha256=source_sha256,
+                accepted_findings=accepted_findings,
+            )
+
         # --- generation phase ---
         log.log_phase_start(round=round_num, phase=Phase.GENERATION)
         candidates = await self._run_generation(round_num, previous_synthesis)
@@ -1107,7 +1169,15 @@ class Orchestrator:
 
         # --- review phase ---
         log.log_phase_start(round=round_num, phase=Phase.REVIEW)
-        reviews = await self._run_review(round_num, candidates)
+        if repair_target:
+            reviews = await self._run_review(
+                round_num,
+                candidates,
+                repair_target=repair_target,
+                accepted_findings=accepted_findings,
+            )
+        else:
+            reviews = await self._run_review(round_num, candidates)
         log.log_phase_end(round=round_num, phase=Phase.REVIEW)
 
         if reviews is None:
@@ -1159,6 +1229,7 @@ class Orchestrator:
 
         if self._active_archive:
             self._active_archive.save_synthesis(synthesis)
+        self._accepted_findings[round_num] = self._finding_ids(synthesis.attributions)
 
         if previous_synthesis and self._is_synthesis_regression(previous_synthesis, synthesis.text):
             log.log_synthesis_regression(
@@ -1379,7 +1450,14 @@ class Orchestrator:
 
     # -- review ---
 
-    async def _run_review(self, round_num: int, candidates: list[Candidate]) -> list[Review] | None:
+    async def _run_review(
+        self,
+        round_num: int,
+        candidates: list[Candidate],
+        *,
+        repair_target: str = "",
+        accepted_findings: Sequence[str] = (),
+    ) -> list[Review] | None:
         """Assigns reviewers and runs all reviews in parallel.
 
         Returns ``None`` only when the reviewer pool is too small to cover every candidate. Otherwise it
@@ -1431,6 +1509,8 @@ class Orchestrator:
                     all_reviewer_names=self.configuration.reviewers.names,
                     assigned_reviewers=assigned_reviewers,
                     replacement_claim_lock=replacement_claim_lock,
+                    repair_target=repair_target,
+                    accepted_findings=accepted_findings,
                 )
             except BaseException:
                 self._progress.on_task_done(
@@ -1489,6 +1569,8 @@ class Orchestrator:
         all_reviewer_names: list[str] | tuple[str, ...],
         assigned_reviewers: set[str],
         replacement_claim_lock: asyncio.Lock,
+        repair_target: str = "",
+        accepted_findings: Sequence[str] = (),
     ) -> Review:
         """Runs one review, and upon failure, attempts a replacement reviewer."""
         system, user_raw = build_reviewer_prompt(
@@ -1498,6 +1580,9 @@ class Orchestrator:
             search_results=candidate.search_results,
             search_enabled=self.configuration.search.enabled,
             language_tag=self._language_tag(),
+            round_num=round_num,
+            repair_target=repair_target,
+            accepted_findings=accepted_findings,
         )
 
         try:

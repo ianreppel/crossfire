@@ -2,8 +2,8 @@
 
 Translation covers question and answer prose only. Reference blocks, author names, titles, journal and publisher names,
 DOIs, ISBNs and URLs pass through byte-identical, and the gate rejects any translation that moves a numeral, a date, a
-name or an identifier. A translation never stands in for evidence, so this gate is what keeps a rendering from
-quietly replacing a citation.
+name or an identifier. A translation never stands in for evidence, so this gate is what keeps a rendering from quietly
+replacing a citation.
 """
 
 from __future__ import annotations

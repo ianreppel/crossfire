@@ -165,8 +165,8 @@ def detect_language(text: str) -> DetectionResult:
 def resolve_source_language(source: str, text: str) -> str:
     """Returns the source language for *text*: the configured tag, or the offline detection when it is ``"auto"``.
 
-    Detection never calls a model. A thin margin is an error rather than a guess, because a wrong source language
-    either wastes a translation or, worse, records one language's prose as another's evidence.
+    Detection never calls a model. A thin margin is an error rather than a guess, because a wrong source language either
+    wastes a translation or, worse, records one language's prose as another's evidence.
     """
     if source != "auto":
         return source
