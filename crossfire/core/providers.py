@@ -1,9 +1,9 @@
-"""Multi-provider LLM adapters: one abstraction, three gateways, three wire protocols.
+"""Multi-provider LLM adapters: one abstraction, several gateways, three wire protocols.
 
-OpenCode Zen, OpenCode Go, and OpenRouter each speak a slightly different dialect of "please write my thing": OpenAI
-chat completions, Anthropic messages, and OpenAI responses. Rather than hard-code a favourite, Crossfire dispatches
-on the protocol resolved for each model, and every provider brings its own auth, base URL, and opinion about whether
-it will deign to accept a ``temperature``.
+OpenCode Zen, OpenCode Go, and the OpenAI-compatible gateways (OpenRouter, Synthetic, Ollama Cloud) each speak a
+slightly different dialect of "please write my thing": OpenAI chat completions, Anthropic messages, and OpenAI
+responses. Rather than hard-code a favourite, Crossfire dispatches on the protocol resolved for each model, and
+every provider brings its own auth, base URL, and opinion about whether it will deign to accept a ``temperature``.
 """
 
 from __future__ import annotations
@@ -63,6 +63,10 @@ _CREDITS_LAST_WORDS: dict[str, tuple[str, str]] = {
         "https://openrouter.ai/credits",
         "OpenRouter ate all your credits. Feed it some more.",
     ),
+    "ollama": (
+        "https://ollama.com/settings",
+        "Ollama Cloud is out of credits.",
+    ),
 }
 
 
@@ -118,7 +122,9 @@ class Usage:
 
 def resolve_protocol(provider: ProviderConfiguration, wire_model_id: str) -> Protocol:
     """Returns the wire protocol for *wire_model_id* served by *provider*."""
-    if provider.name == "openrouter":
+    if provider.name in ("openrouter", "ollama"):
+        # Both gateways serve every model on the OpenAI-compatible chat endpoint; a model name that starts like a
+        # frontier family (muse-spark-open) must not pick the responses protocol by accident.
         return "chat"
     lowered = wire_model_id.lower()
     if lowered in _MESSAGES_MODELS or lowered.startswith(_MESSAGES_PREFIXES):

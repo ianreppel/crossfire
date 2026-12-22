@@ -3,12 +3,13 @@
 A request can only ask a gateway for controls that it supports. OpenRouter accepts per-request data-collection and
 zero-retention settings, so Crossfire sets them. The OpenCode gateways publish per-model policies but expose no
 per-request switch, so Crossfire refuses models whose input data may be used for training or model improvement by
-default. Synthetic states that it never trains on or stores API prompts, so it needs no table.
+default. Synthetic and Ollama Cloud state that they never train on or store API prompts, so neither needs a table.
 
 Sources:
 - OpenCode Zen: https://opencode.ai/docs/zen/
 - OpenCode Go: https://opencode.ai/docs/go/
 - OpenRouter: https://openrouter.ai/docs/guides/routing/provider-selection
+- Ollama Cloud: https://docs.ollama.com/cloud/faq
 - Synthetic: https://synthetic.new/policies/privacy
 
 Vendor catalogues change over time, and these tables are hand-copied snapshots.

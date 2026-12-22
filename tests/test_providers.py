@@ -39,6 +39,11 @@ _OPENROUTER = ProviderConfiguration(
     base_url="https://openrouter.ai/api/v1",
     api_key_env="OPENROUTER_API_KEY",
 )
+_OLLAMA = ProviderConfiguration(
+    name="ollama",
+    base_url="https://ollama.com/v1",
+    api_key_env="OLLAMA_API_KEY",
+)
 _SYNTHETIC = ProviderConfiguration(
     name="synthetic",
     base_url="https://api.synthetic.new/openai/v1",
@@ -50,6 +55,7 @@ class TestStripProviderPin:
     def test_strips_known_provider_pin(self) -> None:
         assert strip_provider_pin("opencode-zen:glm-5.3") == "glm-5.3"
         assert strip_provider_pin("openrouter:anthropic/claude-sonnet-4") == "anthropic/claude-sonnet-4"
+        assert strip_provider_pin("ollama:kimi-k3") == "kimi-k3"
 
     def test_leaves_neutral_slug_untouched(self) -> None:
         assert strip_provider_pin("anthropic/claude-sonnet-4") == "anthropic/claude-sonnet-4"
@@ -88,6 +94,13 @@ class TestResolveProtocol:
 
     def test_openrouter_is_always_chat(self):
         assert resolve_protocol(_OPENROUTER, "anthropic/claude-sonnet-4") == "chat"
+
+    def test_ollama_is_always_chat(self):
+        # Ollama Cloud serves every model on the OpenAI-compatible chat endpoint, so family-like names such as
+        # muse-spark-open must not select the responses protocol.
+        assert resolve_protocol(_OLLAMA, "kimi-k3") == "chat"
+        assert resolve_protocol(_OLLAMA, "gpt-oss:120b") == "chat"
+        assert resolve_protocol(_OLLAMA, "muse-spark-open") == "chat"
 
     def test_synthetic_is_always_chat(self):
         assert resolve_protocol(_SYNTHETIC, "syn:large:text") == "chat"
@@ -144,6 +157,25 @@ class TestBuildRequest:
             session_id="session-1",
         )
         assert "temperature" not in payload
+
+    def test_ollama_chat_request(self):
+        url, headers, payload = build_request(
+            provider=_OLLAMA,
+            protocol="chat",
+            wire_model_id="kimi-k3",
+            system_prompt="sys",
+            user_prompt="usr",
+            api_key="k",
+            max_tokens=64,
+            temperature=0.2,
+            session_id="session-1",
+        )
+        assert url == "https://ollama.com/v1/chat/completions"
+        assert headers["Authorization"] == "Bearer k"
+        assert "x-opencode-session" not in headers
+        assert "provider" not in payload
+        assert payload["model"] == "kimi-k3"
+        assert payload["messages"] == [{"role": "system", "content": "sys"}, {"role": "user", "content": "usr"}]
 
     def test_session_header_omitted_when_not_required(self):
         _, headers, _ = build_request(
@@ -497,6 +529,26 @@ class TestCallWithRetry:
                     model="glm-5.3",
                     round_num=1,
                     provider_name="opencode-zen",
+                )
+            )
+
+    def test_payment_required_names_the_ollama_cloud_message(self):
+        request = httpx.Request("POST", "https://ollama.com/v1/chat/completions")
+        response = httpx.Response(402, request=request)
+
+        async def factory() -> dict[str, object]:
+            raise httpx.HTTPStatusError("402 Payment Required", request=request, response=response)
+
+        with pytest.raises(
+            InsufficientCreditsError, match=r"Ollama Cloud is out of credits\. Top up at https://ollama\.com/settings"
+        ):
+            asyncio.run(
+                call_with_retry(
+                    factory,
+                    role=Role.GENERATOR,
+                    model="kimi-k3",
+                    round_num=1,
+                    provider_name="ollama",
                 )
             )
 
