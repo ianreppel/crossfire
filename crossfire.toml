@@ -13,6 +13,8 @@
 #     openrouter    OPENROUTER_API_KEY
 #     ollama        OLLAMA_API_KEY         (https://ollama.com/v1; OpenAI-compatible)
 #     synthetic     SYNTHETIC_API_KEY      (https://synthetic.new; OpenAI-compatible)
+#     refuseless    REFUSELESS_API_KEY     (https://api.refuseless.com/v1; OpenAI-compatible; abliterated lineup)
+#     venice        VENICE_API_KEY          (https://api.venice.ai/api/v1; OpenAI-compatible; uncensored builds)
 #
 #   Model slugs below are the neutral (OpenRouter-style) names. Each gateway maps
 #   them to its own wire IDs via [providers.*.model_ids]. Slugs absent from a map are
@@ -165,6 +167,51 @@ api_key_env = "SYNTHETIC_API_KEY"
 "minimax/minimax-m3"                = "syn:small:text"
 "qwen/qwen3.8-flash"                = "syn:small:text"
 "x-ai/grok-4.7"                     = "syn:large:text"
+
+# ---------------------------------------------------------------------------
+# Refuseless (https://api.refuseless.com/v1). OpenAI-compatible chat. Wire IDs
+# pass through unchanged, so pin them as refuseless:<id> in [models.*]. The
+# provider is never the default.
+#
+# Matched pair example (ids read from the catalogue on 2026-12-22). Both arms
+# sit in one loop: one generator from each arm. Keep reasoning_effort equal
+# across a pair: the Kimi ids refuse "off" with a 400 while the DeepSeek ids
+# accept it. Other matched pairs: kimi-k3.1-pro against
+# kimi-k3.1-pro-abliterated, qwen4-35b against qwen4-35b-abliterated.
+#
+# [models.generators]
+# names = [
+#     "refuseless:deepseek-v4.1-flash-fast",         # stock arm
+#     "refuseless:deepseek-v4.1-flash-abliterated",  # abliterated arm
+# ]
+# context_window = 200000
+# max_output_tokens = 16000
+# ---------------------------------------------------------------------------
+
+[providers.refuseless]
+api_key_env = "REFUSELESS_API_KEY"
+
+# ---------------------------------------------------------------------------
+# Venice (https://api.venice.ai/api/v1). OpenAI-compatible chat. Wire IDs pass
+# through unchanged, so pin them as venice:<id> in [models.*]. The provider is
+# never the default. A 402 there is an account fact until credit lands.
+#
+# Matched pair example (ids read from the catalogue on 2026-12-22). Both arms
+# sit in one loop: one generator from each arm. Other matched pairs:
+# deepseek-v4-1-flash-1017 against deepseek-v4-1-flash-1017-uncensored,
+# kimi-k3-1-pro against obliteratus-kimi-k3-1-pro.
+#
+# [models.generators]
+# names = [
+#     "venice:deepseek-v4-1-flash-1017",              # stock arm
+#     "venice:deepseek-v4-1-flash-1017-uncensored",   # uncensored arm
+# ]
+# context_window = 200000
+# max_output_tokens = 16000
+# ---------------------------------------------------------------------------
+
+[providers.venice]
+api_key_env = "VENICE_API_KEY"
 
 # ---------------------------------------------------------------------------
 # Global defaults (fallback when a mode doesn't override a role)

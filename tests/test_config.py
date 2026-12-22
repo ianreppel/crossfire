@@ -230,6 +230,21 @@ api_key_env = "MY_KEY"
         assert by_name["ollama"].api_key_env == "OLLAMA_API_KEY"
         assert by_name["ollama"].requires_session is False
 
+    def test_refuseless_and_venice_provider_defaults(self):
+        configuration = load_configuration(configuration_path=Path("/nonexistent/crossfire.toml"))
+        by_name = {provider.name: provider for provider in configuration.providers}
+        assert by_name["refuseless"].base_url == "https://api.refuseless.com/v1"
+        assert by_name["refuseless"].api_key_env == "REFUSELESS_API_KEY"
+        assert by_name["refuseless"].requires_session is False
+        assert by_name["venice"].base_url == "https://api.venice.ai/api/v1"
+        assert by_name["venice"].api_key_env == "VENICE_API_KEY"
+        assert by_name["venice"].requires_session is False
+
+    def test_default_provider_is_neither_refuseless_nor_venice(self):
+        configuration = load_configuration(configuration_path=Path("/nonexistent/crossfire.toml"))
+        assert configuration.provider == "opencode-zen"
+        assert configuration.provider not in ("refuseless", "venice")
+
     def test_unknown_provider_is_flagged(self, tmp_path: Path):
         configuration_file = tmp_path / "crossfire.toml"
         configuration_file.write_text(

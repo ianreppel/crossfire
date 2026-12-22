@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging as _logging
+import os
 import shutil
 import sys
 from datetime import UTC, datetime
@@ -21,9 +22,13 @@ from crossfire.core.pricing import (
     estimate_cost,
     fetch_models_dev_pricing,
     fetch_pricing,
+    fetch_refuseless_pricing,
+    fetch_venice_pricing,
     load_pricing,
     parse_api_response,
     parse_models_dev_response,
+    parse_refuseless_response,
+    parse_venice_response,
     save_pricing,
 )
 from crossfire.core.search import get_search_api_key
@@ -98,7 +103,7 @@ def cli() -> None:
     "--provider",
     default=None,
     help=(
-        "Inference gateway: opencode-zen (default), opencode-go, openrouter, ollama, or synthetic. "
+        "Inference gateway: opencode-zen (default), opencode-go, openrouter, ollama, synthetic, refuseless, or venice. "
         "Overrides crossfire.toml."
     ),
 )
@@ -243,7 +248,7 @@ def clean() -> None:
 
 @cli.command()
 def prices() -> None:
-    """Fetches current model pricing from OpenRouter and models.dev, then writes pricing.json."""
+    """Fetches current model pricing from OpenRouter, models.dev, Refuseless, and Venice, then writes pricing.json."""
     if not Path("crossfire.toml").is_file():
         click.echo(
             "No can do! There is no crossfire.toml in the current directory. Run this from the project root.",
@@ -264,6 +269,26 @@ def prices() -> None:
         pricing.update(parse_models_dev_response(fetch_models_dev_pricing()))
     except Exception as exception:
         click.echo(f"  models.dev fetch failed: {exception}", err=True)
+
+    refuseless_key: str = os.environ.get("REFUSELESS_API_KEY", "")
+    if refuseless_key:
+        click.echo("Fetching pricing from Refuseless...", err=True)
+        try:
+            pricing.update(parse_refuseless_response(fetch_refuseless_pricing(refuseless_key)))
+        except Exception as exception:
+            click.echo(f"  Refuseless fetch failed: {exception}", err=True)
+    else:
+        click.echo("Skipping Refuseless pricing: REFUSELESS_API_KEY is not set.", err=True)
+
+    venice_key: str = os.environ.get("VENICE_API_KEY", "")
+    if venice_key:
+        click.echo("Fetching pricing from Venice...", err=True)
+        try:
+            pricing.update(parse_venice_response(fetch_venice_pricing(venice_key)))
+        except Exception as exception:
+            click.echo(f"  Venice fetch failed: {exception}", err=True)
+    else:
+        click.echo("Skipping Venice pricing: VENICE_API_KEY is not set.", err=True)
 
     if not pricing:
         click.echo("Failed to fetch pricing from any source.", err=True)

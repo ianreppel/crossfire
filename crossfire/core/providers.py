@@ -1,9 +1,10 @@
 """Multi-provider LLM adapters: one abstraction, several gateways, three wire protocols.
 
-OpenCode Zen, OpenCode Go, and the OpenAI-compatible gateways (OpenRouter, Synthetic, Ollama Cloud) each speak a
-slightly different dialect of "please write my thing": OpenAI chat completions, Anthropic messages, and OpenAI
-responses. Rather than hard-code a favourite, Crossfire dispatches on the protocol resolved for each model, and
-every provider brings its own auth, base URL, and opinion about whether it will deign to accept a ``temperature``.
+OpenCode Zen, OpenCode Go, and the OpenAI-compatible gateways (OpenRouter, Synthetic, Ollama Cloud, Refuseless,
+Venice) each speak a slightly different dialect of "please write my thing": OpenAI chat completions, Anthropic
+messages, and OpenAI responses. Rather than hard-code a favourite, Crossfire dispatches on the protocol resolved for
+each model, and every provider brings its own auth, base URL, and opinion about whether it will deign to accept a
+``temperature``.
 """
 
 from __future__ import annotations
@@ -67,7 +68,19 @@ _CREDITS_LAST_WORDS: dict[str, tuple[str, str]] = {
         "https://ollama.com/settings",
         "Ollama Cloud is out of credits.",
     ),
+    "refuseless": (
+        "https://refuseless.com/console",
+        "Refuseless has run out of credits.",
+    ),
+    "venice": (
+        "https://venice.ai/settings/api",
+        "Venice has run out of USD or Diem balance.",
+    ),
 }
+
+# Refuseless answers a 400 with this phrase when its own input filter blocks the prompt. It is a data class, not a
+# refusal by the model, and not a transport error.
+_INPUT_BLOCKED_PHRASE = "Input text data may contain inappropriate content."
 
 
 class EmptyResponseError(Exception):
@@ -80,6 +93,20 @@ class TruncatedResponseError(RuntimeError):
 
 class RefusalResponseError(RuntimeError):
     """Raised when the model declined to answer (content filter or refusal), which retrying will not fix."""
+
+
+class InputBlockedError(RuntimeError):
+    """Raised when the gateway's own input filter rejects the prompt (HTTP 400), not the model.
+
+    The gateway blocked the input text before inference, so the model never saw it. The orchestrator treats it as
+    a model drop with reason ``input_blocked``, apart from a model refusal.
+    """
+
+    def __init__(self, wire_model_id: str) -> None:
+        super().__init__(
+            f"The gateway's input filter blocked the prompt for {wire_model_id}: "
+            f"{_INPUT_BLOCKED_PHRASE} The model never saw the input."
+        )
 
 
 class AuthenticationError(RuntimeError):
@@ -122,8 +149,8 @@ class Usage:
 
 def resolve_protocol(provider: ProviderConfiguration, wire_model_id: str) -> Protocol:
     """Returns the wire protocol for *wire_model_id* served by *provider*."""
-    if provider.name in ("openrouter", "ollama"):
-        # Both gateways serve every model on the OpenAI-compatible chat endpoint; a model name that starts like a
+    if provider.name in ("openrouter", "ollama", "refuseless", "venice"):
+        # These gateways serve every model on the OpenAI-compatible chat endpoint; a model name that starts like a
         # frontier family (muse-spark-open) must not pick the responses protocol by accident.
         return "chat"
     lowered = wire_model_id.lower()
@@ -359,10 +386,11 @@ async def call_with_retry(
 ) -> dict[str, Any]:
     """Retries up to *max_retries* on transient errors with exponential back-off.
 
-    :class:`TruncatedResponseError` and :class:`RefusalResponseError` are deliberately *not* retried: the same
-    call would burn the same budget and fail the same way. Callers handle them through the replacement path.
-    ``max_retries=0`` makes a call single-shot, which the optional enrichment step uses so a flaky model cannot
-    stall the run.
+    :class:`TruncatedResponseError`, :class:`RefusalResponseError` and :class:`InputBlockedError` are deliberately
+    *not* retried: the same call would burn the same budget and fail the same way. Callers handle them through the
+    replacement path. A ``400`` whose body carries the Refuseless input-filter phrase maps to
+    :class:`InputBlockedError`; a ``400`` with any other body stays fatal. ``max_retries=0`` makes a call
+    single-shot, which the optional enrichment step uses so a flaky model cannot stall the run.
     """
     last_exception: Exception | None = None
     for attempt in range(max_retries + 1):
@@ -373,6 +401,10 @@ async def call_with_retry(
                 raise AuthenticationError(provider_name) from exception
             if exception.response.status_code == 402:
                 raise InsufficientCreditsError(provider_name) from exception
+            if exception.response.status_code == 400 and _INPUT_BLOCKED_PHRASE in exception.response.text:
+                # The gateway's input filter refused the prompt itself; the model never ran, so this is a data
+                # class of its own and the orchestrator drops the model apart from a model refusal.
+                raise InputBlockedError(model) from exception
             if exception.response.status_code not in _TRANSIENT_STATUS_CODES:
                 raise
             last_exception = exception

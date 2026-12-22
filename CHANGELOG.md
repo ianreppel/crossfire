@@ -3,6 +3,11 @@
 ## [Unreleased]
 
 ### Added
+- Refuseless and Venice gateways (`--provider refuseless` with `REFUSELESS_API_KEY`, `--provider venice` with `VENICE_API_KEY`), both speaking OpenAI-compatible chat; neither is ever the default.
+- `crossfire prices` fetches the Refuseless and Venice catalogues when their keys are set, and prices are keyed `refuseless::<id>` and `venice::<id>`.
+- A 400 whose body carries the Refuseless input-filter phrase maps to `InputBlockedError`: the orchestrator records `model_dropped` with reason `input_blocked`, naming the wire model, apart from a model refusal. A 400 with any other body stays fatal.
+- A 402 on Refuseless or Venice names that gateway's own top-up page in the credits error.
+- Refuseless and Venice data-policy notes log what each operator publishes at run start.
 - Ollama Cloud gateway (`--provider ollama`, `OLLAMA_API_KEY`), speaking OpenAI-compatible chat at https://ollama.com/v1.
 - OpenRouter requests carry `provider.data_collection = "deny"` and `provider.zdr = true`, so the gateway keeps them off providers that train on prompts and off endpoints that retain them.
 - A data-policy guard refuses a run whose bench names a model the gateway documents as training on prompts, and logs at run start when the chosen models retain prompts.

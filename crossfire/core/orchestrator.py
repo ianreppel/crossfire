@@ -46,6 +46,7 @@ from crossfire.core.providers import (
     MAX_RETRIES,
     AuthenticationError,
     EmptyResponseError,
+    InputBlockedError,
     InsufficientCreditsError,
     RefusalResponseError,
     TruncatedResponseError,
@@ -82,6 +83,7 @@ _REPLACEABLE_ERRORS: tuple[type[Exception], ...] = (
     *_RETRIABLE_ERRORS,
     TruncatedResponseError,
     RefusalResponseError,
+    InputBlockedError,
 )
 
 # A rejected key or an empty wallet aborts the run: retrying the call or substituting a model changes nothing.
@@ -468,14 +470,16 @@ class Orchestrator:
         assigned_generators: set[str],
         lock: asyncio.Lock,
     ) -> Candidate:
-        """Attempts generation, falling back to a different model on refusal or truncation."""
+        """Attempts generation, falling back to a different model on refusal, truncation, or a blocked input."""
         try:
             return await self._generate_candidate(round_num, index, model, previous_synthesis)
-        except (RefusalError, TruncatedResponseError, RefusalResponseError) as exception:
+        except (RefusalError, TruncatedResponseError, RefusalResponseError, InputBlockedError) as exception:
             if isinstance(exception, TruncatedResponseError):
                 reason = "truncated"
             elif isinstance(exception, RefusalResponseError):
                 reason = "model_refusal"
+            elif isinstance(exception, InputBlockedError):
+                reason = "input_blocked"
             else:
                 reason = "refusal"
             log.log_model_dropped(
@@ -684,7 +688,11 @@ class Orchestrator:
                     model=reviewer_model,
                     round=round_num,
                     wire_model_id=self._wire_model_id(reviewer_model),
-                    reason=f"review_error:{type(result).__name__}",
+                    reason=(
+                        "input_blocked"
+                        if isinstance(result, InputBlockedError)
+                        else f"review_error:{type(result).__name__}"
+                    ),
                 )
                 continue
             reviews.append(cast(Review, result))
@@ -843,7 +851,11 @@ class Orchestrator:
                         model=model,
                         round=round_num,
                         wire_model_id=self._wire_model_id(model),
-                        reason=f"synth_error:{type(exception).__name__}",
+                        reason=(
+                            "input_blocked"
+                            if isinstance(exception, InputBlockedError)
+                            else f"synth_error:{type(exception).__name__}"
+                        ),
                     )
             return None
         finally:
