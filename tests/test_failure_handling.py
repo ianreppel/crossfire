@@ -23,7 +23,7 @@ from crossfire.core.domain import (
     Task,
 )
 from crossfire.core.orchestrator import _REFUSAL_REGEX, Orchestrator, RefusalError
-from crossfire.core.providers import RefusalResponseError, TruncatedResponseError
+from crossfire.core.providers import InputBlockedError, RefusalResponseError, TruncatedResponseError
 from crossfire.core.reviewers import assign_reviewers
 from tests.helpers import LogCapture
 
@@ -493,6 +493,55 @@ class TestRefusalDetection:
         assert result.strip(), "Replacement generator should have produced output"
         assert call_count == 2
         dropped = [e for e in capture.records if e.get("event") == "model_dropped" and e.get("reason") == "truncated"]
+        assert len(dropped) == 1
+        assert dropped[0]["wire_model_id"] == "wire-gen-a"
+
+    @pytest.mark.asyncio
+    async def test_blocked_input_triggers_replacement_generator(self, clean_logger):
+        """A gateway input filter block swaps the generator and records input_blocked with the billed model."""
+        configuration = CrossfireConfiguration(
+            providers=tuple(
+                replace(provider, model_ids=(("gen-a", "wire-gen-a"),)) if provider.name == "refuseless" else provider
+                for provider in DEFAULT_PROVIDER_CONFIGURATIONS
+            ),
+            provider="refuseless",
+            generators=ModelGroup(names=("gen-a", "gen-b"), context_window=16000),
+            reviewers=ModelGroup(names=("rev-a", "rev-b", "rev-c"), context_window=16000),
+            synthesizer=ModelGroup(names=("synth-a",), context_window=32000),
+            search=SearchConfiguration(enabled=False),
+            limits=LimitsConfiguration(),
+        )
+        parameters = RunParameters(
+            mode=Mode.RESEARCH,
+            task=Task(instruction="Test"),
+            num_generators=1,
+            num_reviewers_per_candidate=2,
+            num_rounds=1,
+            dry_run=True,
+        )
+
+        capture = LogCapture()
+        clean_logger.addHandler(capture)
+
+        orchestrator = Orchestrator(configuration, parameters)
+        original_generate = orchestrator._generate_candidate
+        call_count: int = 0
+
+        async def _mock_generate(round_num, index, model, previous_synthesis):
+            nonlocal call_count
+            call_count += 1
+            if model == "gen-a":
+                raise InputBlockedError("wire-gen-a")
+            return await original_generate(round_num, index, model, previous_synthesis)
+
+        orchestrator._generate_candidate = _mock_generate  # type: ignore[assignment]
+        result = await orchestrator.run()
+
+        assert result.strip(), "Replacement generator should have produced output"
+        assert call_count == 2
+        dropped = [
+            e for e in capture.records if e.get("event") == "model_dropped" and e.get("reason") == "input_blocked"
+        ]
         assert len(dropped) == 1
         assert dropped[0]["wire_model_id"] == "wire-gen-a"
 

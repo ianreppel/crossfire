@@ -23,6 +23,8 @@ from crossfire.core.tokens import estimate_tokens
 
 OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
 MODELS_DEV_URL = "https://models.dev/api.json"
+REFUSELESS_MODELS_URL = "https://api.refuseless.com/v1/models"
+VENICE_MODELS_URL = "https://api.venice.ai/api/v1/models"
 PRICING_FILENAME = "pricing.json"
 
 # models.dev reports prices per million tokens; pricing.json stores per-token values.
@@ -97,6 +99,67 @@ def parse_models_dev_response(data: dict[str, Any]) -> dict[str, tuple[float, fl
     return models
 
 
+def _usd_per_million(value: Any) -> float | None:
+    """Converts one per-million USD figure to a float, or None when it is missing or unparseable."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        return None
+
+
+def parse_refuseless_response(data: dict[str, Any]) -> dict[str, tuple[float, float]]:
+    """Parses the Refuseless ``/v1/models`` response into ``refuseless::<id>`` per-token price entries.
+
+    Each entry carries ``pricing`` in USD per 1M tokens (``input_per_m``, ``output_per_m``). A model with no
+    usable price is left out, so the estimator lists it as unpriced rather than pricing it at zero.
+    """
+    models: dict[str, tuple[float, float]] = {}
+    for entry in data.get("data", []):
+        if not isinstance(entry, dict):
+            continue
+        model_id: str = entry.get("id", "")
+        pricing = entry.get("pricing")
+        if not model_id or not isinstance(pricing, dict):
+            continue
+        input_per_m = _usd_per_million(pricing.get("input_per_m"))
+        output_per_m = _usd_per_million(pricing.get("output_per_m"))
+        if input_per_m is None or output_per_m is None:
+            continue
+        models[f"refuseless::{model_id}"] = (input_per_m / _PER_MILLION, output_per_m / _PER_MILLION)
+    return models
+
+
+def parse_venice_response(data: dict[str, Any]) -> dict[str, tuple[float, float]]:
+    """Parses the Venice ``/models`` response into ``venice::<id>`` per-token price entries.
+
+    Each entry carries ``model_spec.pricing.input.usd`` and ``model_spec.pricing.output.usd`` per 1M tokens. A
+    model with no usable price is left out, so the estimator lists it as unpriced rather than pricing it at zero.
+    """
+    models: dict[str, tuple[float, float]] = {}
+    for entry in data.get("data", []):
+        if not isinstance(entry, dict):
+            continue
+        model_id: str = entry.get("id", "")
+        model_spec = entry.get("model_spec")
+        if not model_id or not isinstance(model_spec, dict):
+            continue
+        pricing = model_spec.get("pricing")
+        if not isinstance(pricing, dict):
+            continue
+        input_block = pricing.get("input")
+        output_block = pricing.get("output")
+        if not isinstance(input_block, dict) or not isinstance(output_block, dict):
+            continue
+        input_per_m = _usd_per_million(input_block.get("usd"))
+        output_per_m = _usd_per_million(output_block.get("usd"))
+        if input_per_m is None or output_per_m is None:
+            continue
+        models[f"venice::{model_id}"] = (input_per_m / _PER_MILLION, output_per_m / _PER_MILLION)
+    return models
+
+
 def fetch_pricing() -> dict[str, Any]:
     """Fetches all model pricing from OpenRouter (synchronous)."""
     with httpx.Client(timeout=30.0) as client:
@@ -110,6 +173,33 @@ def fetch_models_dev_pricing() -> dict[str, Any]:
     """Fetches the models.dev catalog (synchronous), the source of OpenCode Zen/Go pricing."""
     with httpx.Client(timeout=60.0, headers={"User-Agent": "crossfire"}) as client:
         response = client.get(MODELS_DEV_URL)
+        response.raise_for_status()
+        result: dict[str, Any] = response.json()
+        return result
+
+
+def fetch_refuseless_pricing(api_key: str = "") -> dict[str, Any]:
+    """Fetches the Refuseless model catalogue (synchronous), the source of Refuseless pricing.
+
+    The list is public without a key; with a key it also includes the account's private models.
+    """
+    headers: dict[str, str] = {"User-Agent": "crossfire"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    with httpx.Client(timeout=30.0, headers=headers) as client:
+        response = client.get(REFUSELESS_MODELS_URL)
+        response.raise_for_status()
+        result: dict[str, Any] = response.json()
+        return result
+
+
+def fetch_venice_pricing(api_key: str = "") -> dict[str, Any]:
+    """Fetches the Venice model catalogue (synchronous), the source of Venice pricing."""
+    headers: dict[str, str] = {"User-Agent": "crossfire"}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+    with httpx.Client(timeout=30.0, headers=headers) as client:
+        response = client.get(VENICE_MODELS_URL)
         response.raise_for_status()
         result: dict[str, Any] = response.json()
         return result

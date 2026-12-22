@@ -30,6 +30,8 @@ from crossfire.core.pricing import (
     parse_api_response,
     parse_length_hint,
     parse_models_dev_response,
+    parse_refuseless_response,
+    parse_venice_response,
     pricing_qualifier,
     save_pricing,
 )
@@ -142,6 +144,67 @@ class TestParseModelsDevResponse:
     def test_missing_cost_defaults_to_zero(self):
         raw: dict[str, Any] = {"opencode": {"models": {"free": {}}}}
         assert parse_models_dev_response(raw)["opencode::free"] == (0.0, 0.0)
+
+
+class TestParseRefuselessResponse:
+    def test_parses_catalogue_pricing_per_token(self) -> None:
+        raw = {
+            "data": [
+                {
+                    "id": "deepseek-v4.1-flash-abliterated",
+                    "abliterated": True,
+                    "pricing": {"input_per_m": 0.12, "cached_input_per_m": 0.03, "output_per_m": 0.45},
+                },
+                {"id": "kimi-k3.1-pro", "pricing": {"input_per_m": 0.6, "output_per_m": 2.5}},
+            ]
+        }
+        result = parse_refuseless_response(raw)
+        assert result["refuseless::deepseek-v4.1-flash-abliterated"] == pytest.approx((0.12e-6, 0.45e-6))
+        assert result["refuseless::kimi-k3.1-pro"] == pytest.approx((0.6e-6, 2.5e-6))
+
+    def test_skips_models_without_a_price(self) -> None:
+        raw = {"data": [{"id": "unpriced"}, {"id": "priced", "pricing": {"input_per_m": 1, "output_per_m": 2}}]}
+        result = parse_refuseless_response(raw)
+        assert "refuseless::unpriced" not in result
+        assert "refuseless::priced" in result
+
+    def test_empty_data(self) -> None:
+        assert parse_refuseless_response({"data": []}) == {}
+
+
+class TestParseVeniceResponse:
+    def test_parses_model_spec_pricing_per_token(self) -> None:
+        raw = {
+            "data": [
+                {
+                    "id": "obliteratus-kimi-k3-1-pro",
+                    "model_spec": {
+                        "pricing": {"input": {"usd": 0.66}, "output": {"usd": 2.64}},
+                        "capabilities": {"supportsVision": False},
+                    },
+                },
+                {
+                    "id": "deepseek-v4-1-flash-1017-uncensored",
+                    "model_spec": {"pricing": {"input": {"usd": 0.33}, "output": {"usd": 1.32}}},
+                },
+            ]
+        }
+        result = parse_venice_response(raw)
+        assert result["venice::obliteratus-kimi-k3-1-pro"] == pytest.approx((0.66e-6, 2.64e-6))
+        assert result["venice::deepseek-v4-1-flash-1017-uncensored"] == pytest.approx((0.33e-6, 1.32e-6))
+
+    def test_skips_models_without_a_price(self) -> None:
+        raw = {"data": [{"id": "unpriced", "model_spec": {"pricing": {}}}]}
+        assert parse_venice_response(raw) == {}
+
+    def test_empty_data(self) -> None:
+        assert parse_venice_response({"data": []}) == {}
+
+
+class TestPricingQualifiersForInstrumentGateways:
+    def test_refuseless_and_venice_keep_their_own_names(self) -> None:
+        assert pricing_qualifier("refuseless") == "refuseless"
+        assert pricing_qualifier("venice") == "venice"
 
 
 class TestPricingRoundTrip:

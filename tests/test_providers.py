@@ -15,6 +15,7 @@ from crossfire.core.domain import ProviderConfiguration, Role, strip_provider_pi
 from crossfire.core.providers import (
     AuthenticationError,
     EmptyResponseError,
+    InputBlockedError,
     InsufficientCreditsError,
     Protocol,
     RefusalResponseError,
@@ -49,6 +50,16 @@ _SYNTHETIC = ProviderConfiguration(
     base_url="https://api.synthetic.new/openai/v1",
     api_key_env="SYNTHETIC_API_KEY",
 )
+_REFUSELESS = ProviderConfiguration(
+    name="refuseless",
+    base_url="https://api.refuseless.com/v1",
+    api_key_env="REFUSELESS_API_KEY",
+)
+_VENICE = ProviderConfiguration(
+    name="venice",
+    base_url="https://api.venice.ai/api/v1",
+    api_key_env="VENICE_API_KEY",
+)
 
 
 class TestStripProviderPin:
@@ -56,6 +67,8 @@ class TestStripProviderPin:
         assert strip_provider_pin("opencode-zen:glm-5.3") == "glm-5.3"
         assert strip_provider_pin("openrouter:anthropic/claude-sonnet-4") == "anthropic/claude-sonnet-4"
         assert strip_provider_pin("ollama:kimi-k3") == "kimi-k3"
+        assert strip_provider_pin("refuseless:kimi-k3.1-pro-abliterated") == "kimi-k3.1-pro-abliterated"
+        assert strip_provider_pin("venice:obliteratus-kimi-k3-1-pro") == "obliteratus-kimi-k3-1-pro"
 
     def test_leaves_neutral_slug_untouched(self) -> None:
         assert strip_provider_pin("anthropic/claude-sonnet-4") == "anthropic/claude-sonnet-4"
@@ -107,6 +120,16 @@ class TestResolveProtocol:
         assert resolve_protocol(_SYNTHETIC, "hf:zai-org/GLM-5.3-Flash") == "chat"
         assert _SYNTHETIC.resolve_wire_model_id("syn:large:text") == "syn:large:text"
         assert _SYNTHETIC.resolve_wire_model_id("hf:zai-org/GLM-5.3-Flash") == "hf:zai-org/GLM-5.3-Flash"
+
+    def test_refuseless_is_always_chat(self):
+        # Real catalogue id plus a muse- control: the short-circuit fires before the family prefixes.
+        assert resolve_protocol(_REFUSELESS, "deepseek-v4.1-flash-abliterated") == "chat"
+        assert resolve_protocol(_REFUSELESS, "muse-spark-open") == "chat"
+
+    def test_venice_is_always_chat(self):
+        # Real catalogue id plus a muse- control: the short-circuit fires before the family prefixes.
+        assert resolve_protocol(_VENICE, "obliteratus-kimi-k3-1-pro") == "chat"
+        assert resolve_protocol(_VENICE, "muse-spark-open") == "chat"
 
     def test_pinned_alias_keeps_its_resolved_protocol(self) -> None:
         provider = ProviderConfiguration(
@@ -175,6 +198,34 @@ class TestBuildRequest:
         assert "x-opencode-session" not in headers
         assert "provider" not in payload
         assert payload["model"] == "kimi-k3"
+        assert payload["messages"] == [{"role": "system", "content": "sys"}, {"role": "user", "content": "usr"}]
+
+    @pytest.mark.parametrize(
+        ("provider", "wire_model_id", "base_url"),
+        [
+            (_REFUSELESS, "deepseek-v4.1-flash-abliterated", "https://api.refuseless.com/v1"),
+            (_VENICE, "obliteratus-kimi-k3-1-pro", "https://api.venice.ai/api/v1"),
+        ],
+    )
+    def test_refuseless_and_venice_chat_requests(
+        self, provider: ProviderConfiguration, wire_model_id: str, base_url: str
+    ) -> None:
+        url, headers, payload = build_request(
+            provider=provider,
+            protocol="chat",
+            wire_model_id=wire_model_id,
+            system_prompt="sys",
+            user_prompt="usr",
+            api_key="k",
+            max_tokens=64,
+            temperature=0.2,
+            session_id="session-1",
+        )
+        assert url == f"{base_url}/chat/completions"
+        assert headers["Authorization"] == "Bearer k"
+        assert "x-opencode-session" not in headers
+        assert "provider" not in payload
+        assert payload["model"] == wire_model_id
         assert payload["messages"] == [{"role": "system", "content": "sys"}, {"role": "user", "content": "usr"}]
 
     def test_session_header_omitted_when_not_required(self):
@@ -549,6 +600,80 @@ class TestCallWithRetry:
                     model="kimi-k3",
                     round_num=1,
                     provider_name="ollama",
+                )
+            )
+
+    @pytest.mark.parametrize(
+        ("provider_name", "expected"),
+        [
+            (
+                "refuseless",
+                r"Refuseless has run out of credits\. Top up at https://refuseless\.com/console",
+            ),
+            (
+                "venice",
+                r"Venice has run out of USD or Diem balance\. Top up at https://venice\.ai/settings/api",
+            ),
+        ],
+    )
+    def test_payment_required_names_the_refuseless_and_venice_messages(self, provider_name: str, expected: str):
+        request = httpx.Request("POST", "https://example.test/v1/chat/completions")
+        response = httpx.Response(402, request=request)
+
+        async def factory() -> dict[str, object]:
+            raise httpx.HTTPStatusError("402 Payment Required", request=request, response=response)
+
+        with pytest.raises(InsufficientCreditsError, match=expected):
+            asyncio.run(
+                call_with_retry(
+                    factory,
+                    role=Role.GENERATOR,
+                    model="kimi-k3.1-pro-abliterated",
+                    round_num=1,
+                    provider_name=provider_name,
+                )
+            )
+
+    def test_blocked_input_maps_to_input_blocked_error(self):
+        request = httpx.Request("POST", "https://api.refuseless.com/v1/chat/completions")
+        response = httpx.Response(
+            400,
+            text='{"error":{"message":"Input text data may contain inappropriate content."}}',
+            request=request,
+        )
+        calls = {"count": 0}
+
+        async def factory() -> dict[str, object]:
+            calls["count"] += 1
+            raise httpx.HTTPStatusError("400 Bad Request", request=request, response=response)
+
+        with pytest.raises(InputBlockedError, match="Input text data may contain inappropriate content"):
+            asyncio.run(
+                call_with_retry(
+                    factory,
+                    role=Role.GENERATOR,
+                    model="qwen4-35b-abliterated",
+                    round_num=1,
+                    provider_name="refuseless",
+                )
+            )
+        assert calls["count"] == 1
+
+    def test_other_bad_request_stays_fatal(self):
+        request = httpx.Request("POST", "https://api.refuseless.com/v1/chat/completions")
+        response = httpx.Response(400, text='{"error":{"message":"bad request"}}', request=request)
+
+        async def factory() -> dict[str, object]:
+            raise httpx.HTTPStatusError("400 Bad Request", request=request, response=response)
+
+        with pytest.raises(httpx.HTTPStatusError):
+            asyncio.run(
+                call_with_retry(
+                    factory,
+                    role=Role.GENERATOR,
+                    model="qwen4-35b-abliterated",
+                    round_num=1,
+                    provider_name="refuseless",
                 )
             )
 

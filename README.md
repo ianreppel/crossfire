@@ -52,12 +52,16 @@ Select another gateway with `--provider` or the `provider` key in `crossfire.tom
 | `openrouter` | `OPENROUTER_API_KEY` |
 | `ollama` | `OLLAMA_API_KEY` |
 | `synthetic` | `SYNTHETIC_API_KEY` |
+| `refuseless` | `REFUSELESS_API_KEY` |
+| `venice` | `VENICE_API_KEY` |
 
 ```bash
 export OPENCODE_API_KEY="..."
 export OPENROUTER_API_KEY="sk-or-..."
 export OLLAMA_API_KEY="..."
 export SYNTHETIC_API_KEY="syn-..."
+export REFUSELESS_API_KEY="..."
+export VENICE_API_KEY="..."
 export TAVILY_API_KEY="tvly-..."      # only needed if search.enabled = true in crossfire.toml
 ```
 
@@ -90,7 +94,7 @@ uv run crossfire run \
 | `--output` | Additional path to write the final output to | none |
 | `--run-dir` | Archive directory for all run artifacts | `runs/<timestamp>` |
 | `--config` | Path to `crossfire.toml` | auto-detected |
-| `--provider` | `opencode-zen`, `opencode-go`, `openrouter`, `ollama`, or `synthetic` | `crossfire.toml` value (`opencode-zen`) |
+| `--provider` | `opencode-zen`, `opencode-go`, `openrouter`, `ollama`, `synthetic`, `refuseless`, or `venice` | `crossfire.toml` value (`opencode-zen`) |
 | `--dry-run` | Simulate without network calls | false |
 
 #### Instruction vs context
@@ -112,7 +116,7 @@ uv run crossfire run \
 
 ### Cost estimation
 Cost estimation in ``--dry-run`` requires current model prices.
-`crossfire prices` fetches prices from OpenRouter and models.dev (OpenCode Zen, OpenCode Go, Ollama Cloud, and Synthetic) and stores them in `pricing.json`:
+`crossfire prices` fetches prices from OpenRouter and models.dev (OpenCode Zen, OpenCode Go, Ollama Cloud, and Synthetic), and from Refuseless and Venice when their keys are set, and stores them in `pricing.json`:
 
 ```bash
 uv run crossfire prices
@@ -159,12 +163,16 @@ Per-mode overrides go in `[modes.<mode>.*]` sections.
 
 See [`crossfire.toml`](crossfire.toml) for the full configuration with all 5 modes, per-model context window overrides, and detailed comments explaining the model selection rationale.
 
-OpenRouter, Ollama Cloud, and Synthetic use OpenAI-compatible chat. OpenCode Zen/Go choose chat, messages, or responses by model family.
+OpenRouter, Ollama Cloud, Synthetic, Refuseless, and Venice use OpenAI-compatible chat.
+OpenCode Zen/Go choose chat, messages, or responses by model family.
 
 ### Data policy
 Crossfire applies gateway controls where available.
 By default, it refuses runs that use models whose input data may be used for training or model improvement.
 Ollama Cloud states that it keeps no prompts or responses and never trains on them, so it needs no per-model table.
+Refuseless publishes no training or retention statement in its docs (introduction, models, errors, authentication), so it needs no table; a run logs that fact.
+Venice publishes four privacy modes on its privacy page: Private Default states that no prompt or response is stored, TEE and E2EE run in an enclave, and Anonymous says the upstream provider likely saves the prompt.
+The account or model mode decides on Venice, not a per-model table, so a run logs that fact.
 
 ## Execution model
 Each round has three sequential phases:
@@ -325,7 +333,7 @@ Counts use the `cl100k_base` tokenizer (via tiktoken) as a proxy for all provide
 Actual token counts may differ for non-OpenAI models.
 
 **Gateway coverage.**
-OpenCode Zen, OpenCode Go, OpenRouter, and Synthetic are supported.
+OpenCode Zen, OpenCode Go, OpenRouter, Ollama Cloud, Synthetic, Refuseless, and Venice are supported.
 Google Gemini uses a wire protocol Crossfire does not implement, so Gemini models are rejected.
 
 **Tavily is the only search provider.**

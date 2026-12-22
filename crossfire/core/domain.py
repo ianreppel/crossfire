@@ -47,6 +47,8 @@ _KNOWN_PROVIDER_PREFIXES: tuple[str, ...] = (
     "openrouter",
     "ollama",
     "synthetic",
+    "refuseless",
+    "venice",
 )
 
 
@@ -134,6 +136,16 @@ DEFAULT_PROVIDER_CONFIGURATIONS: tuple[ProviderConfiguration, ...] = (
         name="synthetic",
         base_url="https://api.synthetic.new/openai/v1",
         api_key_env="SYNTHETIC_API_KEY",
+    ),
+    ProviderConfiguration(
+        name="refuseless",
+        base_url="https://api.refuseless.com/v1",
+        api_key_env="REFUSELESS_API_KEY",
+    ),
+    ProviderConfiguration(
+        name="venice",
+        base_url="https://api.venice.ai/api/v1",
+        api_key_env="VENICE_API_KEY",
     ),
 )
 

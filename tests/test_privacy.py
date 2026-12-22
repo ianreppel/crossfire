@@ -32,6 +32,19 @@ _ZEN_DATA_POLICY_NOTE = (
     "It may use that data for model training. The docs do not state the retention period."
 )
 
+_REFUSELESS_DATA_POLICY_NOTE = (
+    "Refuseless publishes no training or retention statement in its docs "
+    "(introduction, models, errors, authentication)."
+)
+
+_VENICE_DATA_POLICY_NOTE = (
+    "Venice publishes four privacy modes on its privacy page. "
+    "Private Default states that no prompt or response is stored. "
+    "TEE and E2EE run in an enclave. "
+    "Anonymous says the upstream provider likely saves the prompt. "
+    "The account or model mode decides, not a per-model table."
+)
+
 
 def _configuration(provider: str, **groups: ModelGroup) -> CrossfireConfiguration:
     base = load_configuration(configuration_path=Path("/nonexistent/crossfire.toml"))
@@ -136,6 +149,12 @@ class TestRetentionNotices:
         assert gateway_data_policy_note("opencode-zen") == _ZEN_DATA_POLICY_NOTE
         assert gateway_data_policy_note("synthetic") == ""
 
+    def test_refuseless_note_records_the_missing_training_statement(self):
+        assert gateway_data_policy_note("refuseless") == _REFUSELESS_DATA_POLICY_NOTE
+
+    def test_venice_note_records_the_four_privacy_modes(self):
+        assert gateway_data_policy_note("venice") == _VENICE_DATA_POLICY_NOTE
+
 
 class TestValidation:
     @pytest.mark.parametrize("model", ["iceman-free", "inkling-2-small-free"])
@@ -187,6 +206,16 @@ class TestDataPolicyNotices:
         assert training_violations("ollama", ["kimi-k3"]) == []
         assert retention_notices("ollama", ["kimi-k3"]) == []
         assert _configuration("ollama").data_policy_notices() == []
+
+    def test_refuseless_runs_report_its_note_and_need_no_training_table(self):
+        assert training_models("refuseless") == frozenset()
+        assert training_violations("refuseless", ["kimi-k3.1-pro-abliterated"]) == []
+        assert _configuration("refuseless").data_policy_notices() == [_REFUSELESS_DATA_POLICY_NOTE]
+
+    def test_venice_runs_report_its_note_and_need_no_training_table(self):
+        assert training_models("venice") == frozenset()
+        assert training_violations("venice", ["obliteratus-kimi-k3-1-pro"]) == []
+        assert _configuration("venice").data_policy_notices() == [_VENICE_DATA_POLICY_NOTE]
 
 
 @pytest.mark.asyncio

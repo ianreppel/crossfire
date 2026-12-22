@@ -4,6 +4,8 @@ A request can only ask a gateway for controls that it supports. OpenRouter accep
 zero-retention settings, so Crossfire sets them. The OpenCode gateways publish per-model policies but expose no
 per-request switch, so Crossfire refuses models whose input data may be used for training or model improvement by
 default. Synthetic and Ollama Cloud state that they never train on or store API prompts, so neither needs a table.
+Refuseless publishes no training or retention statement; Venice publishes four privacy modes, and the account or
+model mode decides, so neither needs a per-model training table.
 
 Sources:
 - OpenCode Zen: https://opencode.ai/docs/zen/
@@ -11,6 +13,8 @@ Sources:
 - OpenRouter: https://openrouter.ai/docs/guides/routing/provider-selection
 - Ollama Cloud: https://docs.ollama.com/cloud/faq
 - Synthetic: https://synthetic.new/policies/privacy
+- Refuseless: https://docs.refuseless.com/ (introduction, models, errors, authentication)
+- Venice: https://venice.ai/privacy
 
 Vendor catalogues change over time, and these tables are hand-copied snapshots.
 ``tests/test_drift.py`` compares the policy tables with live vendor pages when network access is available.
@@ -71,6 +75,17 @@ _GATEWAY_DATA_POLICY_NOTES: dict[str, str] = {
         "It uses that data for model improvement. The docs do not state the retention period. "
         "OpenCode Zen retains Inkling 2 Small Free input data. "
         "It may use that data for model training. The docs do not state the retention period."
+    ),
+    "refuseless": (
+        "Refuseless publishes no training or retention statement in its docs "
+        "(introduction, models, errors, authentication)."
+    ),
+    "venice": (
+        "Venice publishes four privacy modes on its privacy page. "
+        "Private Default states that no prompt or response is stored. "
+        "TEE and E2EE run in an enclave. "
+        "Anonymous says the upstream provider likely saves the prompt. "
+        "The account or model mode decides, not a per-model table."
     ),
 }
 
