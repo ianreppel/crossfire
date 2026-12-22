@@ -223,6 +223,13 @@ api_key_env = "MY_KEY"
         assert by_name["opencode-zen"].api_key_env == "OPENCODE_API_KEY"
         assert by_name["opencode-go"].api_key_env == "OPENCODE_API_KEY"
 
+    def test_ollama_cloud_provider_defaults(self):
+        configuration = load_configuration(configuration_path=Path("/nonexistent/crossfire.toml"))
+        by_name = {provider.name: provider for provider in configuration.providers}
+        assert by_name["ollama"].base_url == "https://ollama.com/v1"
+        assert by_name["ollama"].api_key_env == "OLLAMA_API_KEY"
+        assert by_name["ollama"].requires_session is False
+
     def test_unknown_provider_is_flagged(self, tmp_path: Path):
         configuration_file = tmp_path / "crossfire.toml"
         configuration_file.write_text(

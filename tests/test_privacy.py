@@ -182,6 +182,12 @@ class TestDataPolicyNotices:
     def test_synthetic_runs_report_nothing(self):
         assert _configuration("synthetic").data_policy_notices() == []
 
+    def test_ollama_cloud_needs_no_table(self):
+        assert training_models("ollama") == frozenset()
+        assert training_violations("ollama", ["kimi-k3"]) == []
+        assert retention_notices("ollama", ["kimi-k3"]) == []
+        assert _configuration("ollama").data_policy_notices() == []
+
 
 @pytest.mark.asyncio
 async def test_run_logs_the_retention_notice(clean_logger: logging.Logger):

@@ -27,10 +27,11 @@ PRICING_FILENAME = "pricing.json"
 
 # models.dev reports prices per million tokens; pricing.json stores per-token values.
 _PER_MILLION = 1_000_000
-_MODELS_DEV_PROVIDER_IDS = ("opencode", "opencode-go", "synthetic")
-# models.dev catalogues the Zen gateway under the ID "opencode"; the Crossfire provider name is "opencode-zen",
-# symmetric with "opencode-go". Pricing-cache keys use the catalog ID, so lookups map one to the other.
-_PRICING_QUALIFIER_BY_PROVIDER: dict[str, str] = {"opencode-zen": "opencode"}
+_MODELS_DEV_PROVIDER_IDS = ("opencode", "opencode-go", "ollama-cloud", "synthetic")
+# models.dev catalogues the Zen gateway under the ID "opencode" and Ollama Cloud under "ollama-cloud"; the
+# Crossfire provider names are "opencode-zen" and "ollama". Pricing-cache keys use the catalog ID, so lookups map
+# one to the other.
+_PRICING_QUALIFIER_BY_PROVIDER: dict[str, str] = {"opencode-zen": "opencode", "ollama": "ollama-cloud"}
 
 
 def pricing_qualifier(provider_name: str) -> str:
@@ -83,7 +84,7 @@ def parse_api_response(data: dict[str, Any]) -> dict[str, tuple[float, float]]:
 
 
 def parse_models_dev_response(data: dict[str, Any]) -> dict[str, tuple[float, float]]:
-    """Parses the models.dev catalog into provider-qualified price entries for Zen, Go and Synthetic."""
+    """Parses the models.dev catalog into provider-qualified price entries for Zen, Go, Ollama Cloud and Synthetic."""
     models: dict[str, tuple[float, float]] = {}
     for provider_id in _MODELS_DEV_PROVIDER_IDS:
         provider_data = data.get(provider_id, {})

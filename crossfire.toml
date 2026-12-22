@@ -11,6 +11,7 @@
 #     opencode-zen  OPENCODE_API_KEY       (default; https://opencode.ai/zen)
 #     opencode-go   OPENCODE_API_KEY       (same key; the Go subscription is a plan on the account)
 #     openrouter    OPENROUTER_API_KEY
+#     ollama        OLLAMA_API_KEY         (https://ollama.com/v1; OpenAI-compatible)
 #     synthetic     SYNTHETIC_API_KEY      (https://synthetic.new; OpenAI-compatible)
 #
 #   Model slugs below are the neutral (OpenRouter-style) names. Each gateway maps
@@ -119,6 +120,16 @@ api_key_env = "OPENROUTER_API_KEY"
 # re-admits providers that keep prompts.
 require_zdr = true
 deny_data_collection = true
+
+# ---------------------------------------------------------------------------
+# Ollama Cloud (pay-as-you-go; Pro and Max plans include usage credits).
+# OpenAI-compatible chat at https://ollama.com/v1. Wire model IDs are the names
+# the https://ollama.com/api/tags endpoint returns (for example kimi-k3 or
+# glm-5.3); map neutral slugs here to send an existing bench through Ollama.
+# ---------------------------------------------------------------------------
+
+[providers.ollama]
+api_key_env = "OLLAMA_API_KEY"
 
 # ---------------------------------------------------------------------------
 # Synthetic (https://synthetic.new). OpenAI-compatible, so it speaks chat.

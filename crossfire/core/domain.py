@@ -41,7 +41,13 @@ class Mode(enum.StrEnum):
     WRITE = "write"
 
 
-_KNOWN_PROVIDER_PREFIXES: tuple[str, ...] = ("opencode-go", "opencode-zen", "openrouter", "synthetic")
+_KNOWN_PROVIDER_PREFIXES: tuple[str, ...] = (
+    "opencode-go",
+    "opencode-zen",
+    "openrouter",
+    "ollama",
+    "synthetic",
+)
 
 
 def split_provider_pin(model: str, provider_names: Collection[str]) -> tuple[str | None, str]:
@@ -118,6 +124,11 @@ DEFAULT_PROVIDER_CONFIGURATIONS: tuple[ProviderConfiguration, ...] = (
         name="openrouter",
         base_url="https://openrouter.ai/api/v1",
         api_key_env="OPENROUTER_API_KEY",
+    ),
+    ProviderConfiguration(
+        name="ollama",
+        base_url="https://ollama.com/v1",
+        api_key_env="OLLAMA_API_KEY",
     ),
     ProviderConfiguration(
         name="synthetic",

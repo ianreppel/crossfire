@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Ollama Cloud gateway (`--provider ollama`, `OLLAMA_API_KEY`), speaking OpenAI-compatible chat at https://ollama.com/v1.
 - OpenRouter requests carry `provider.data_collection = "deny"` and `provider.zdr = true`, so the gateway keeps them off providers that train on prompts and off endpoints that retain them.
 - A data-policy guard refuses a run whose bench names a model the gateway documents as training on prompts, and logs at run start when the chosen models retain prompts.
 - `deny_data_collection`, `require_zdr`, and `allow_training_models` per provider in `crossfire.toml`, all defaulting to the safe setting.

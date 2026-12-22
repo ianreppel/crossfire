@@ -50,11 +50,13 @@ Select another gateway with `--provider` or the `provider` key in `crossfire.tom
 |:---------|:----|
 | `opencode-zen` and `opencode-go` | `OPENCODE_API_KEY` |
 | `openrouter` | `OPENROUTER_API_KEY` |
+| `ollama` | `OLLAMA_API_KEY` |
 | `synthetic` | `SYNTHETIC_API_KEY` |
 
 ```bash
 export OPENCODE_API_KEY="..."
 export OPENROUTER_API_KEY="sk-or-..."
+export OLLAMA_API_KEY="..."
 export SYNTHETIC_API_KEY="syn-..."
 export TAVILY_API_KEY="tvly-..."      # only needed if search.enabled = true in crossfire.toml
 ```
@@ -88,7 +90,7 @@ uv run crossfire run \
 | `--output` | Additional path to write the final output to | none |
 | `--run-dir` | Archive directory for all run artifacts | `runs/<timestamp>` |
 | `--config` | Path to `crossfire.toml` | auto-detected |
-| `--provider` | `opencode-zen`, `opencode-go`, `openrouter`, or `synthetic` | `crossfire.toml` value (`opencode-zen`) |
+| `--provider` | `opencode-zen`, `opencode-go`, `openrouter`, `ollama`, or `synthetic` | `crossfire.toml` value (`opencode-zen`) |
 | `--dry-run` | Simulate without network calls | false |
 
 #### Instruction vs context
@@ -110,7 +112,7 @@ uv run crossfire run \
 
 ### Cost estimation
 Cost estimation in ``--dry-run`` requires current model prices.
-`crossfire prices` fetches prices from OpenRouter and models.dev (OpenCode Zen, OpenCode Go, and Synthetic) and stores them in `pricing.json`:
+`crossfire prices` fetches prices from OpenRouter and models.dev (OpenCode Zen, OpenCode Go, Ollama Cloud, and Synthetic) and stores them in `pricing.json`:
 
 ```bash
 uv run crossfire prices
@@ -157,11 +159,12 @@ Per-mode overrides go in `[modes.<mode>.*]` sections.
 
 See [`crossfire.toml`](crossfire.toml) for the full configuration with all 5 modes, per-model context window overrides, and detailed comments explaining the model selection rationale.
 
-OpenRouter and Synthetic use OpenAI-compatible chat. OpenCode Zen/Go choose chat, messages, or responses by model family.
+OpenRouter, Ollama Cloud, and Synthetic use OpenAI-compatible chat. OpenCode Zen/Go choose chat, messages, or responses by model family.
 
 ### Data policy
 Crossfire applies gateway controls where available.
 By default, it refuses runs that use models whose input data may be used for training or model improvement.
+Ollama Cloud states that it keeps no prompts or responses and never trains on them, so it needs no per-model table.
 
 ## Execution model
 Each round has three sequential phases:

@@ -30,6 +30,7 @@ from crossfire.core.pricing import (
     parse_api_response,
     parse_length_hint,
     parse_models_dev_response,
+    pricing_qualifier,
     save_pricing,
 )
 from crossfire.core.providers import Usage
@@ -127,10 +128,12 @@ class TestParseModelsDevResponse:
         raw = {
             "opencode": {"models": {"glm-5.3": {"cost": {"input": 1.4, "output": 4.4}}}},
             "opencode-go": {"models": {"glm-5.3": {"cost": {"input": 1.4, "output": 4.4}}}},
+            "ollama-cloud": {"models": {"kimi-k3": {"cost": {"input": 3, "output": 15}}}},
         }
         result = parse_models_dev_response(raw)
         assert result["opencode::glm-5.3"] == pytest.approx((1.4e-6, 4.4e-6))
         assert result["opencode-go::glm-5.3"] == pytest.approx((1.4e-6, 4.4e-6))
+        assert result["ollama-cloud::kimi-k3"] == pytest.approx((3e-6, 15e-6))
 
     def test_ignores_non_opencode_providers(self):
         raw = {"anthropic": {"models": {"x": {"cost": {"input": 1, "output": 2}}}}}
@@ -252,6 +255,11 @@ class TestProviderQualifiedPricing:
     def test_explicit_provider_prefix_overrides_active_provider(self):
         keys = _pricing_keys_for(self._configuration("opencode-zen"))("openrouter:vendor/model")
         assert keys[0] == "openrouter::vendor/model"
+
+    def test_ollama_cloud_prices_use_the_models_dev_catalogue_id(self):
+        assert pricing_qualifier("ollama") == "ollama-cloud"
+        keys = _pricing_keys_for(self._configuration("ollama"))("vendor/model")
+        assert keys == ("ollama-cloud::wire-model", "wire-model", "vendor/model")
 
     def test_estimate_picks_matching_provider_price(self):
         pricing = {

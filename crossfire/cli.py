@@ -97,7 +97,10 @@ def cli() -> None:
 @click.option(
     "--provider",
     default=None,
-    help="Inference gateway: opencode-zen (default), opencode-go, openrouter, or synthetic. Overrides crossfire.toml.",
+    help=(
+        "Inference gateway: opencode-zen (default), opencode-go, openrouter, ollama, or synthetic. "
+        "Overrides crossfire.toml."
+    ),
 )
 def run(
     mode: str,
